@@ -8,196 +8,234 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
 :root{
-  --bg:#f5f4f0;--surface:#fff;--surface2:#f0efe9;--surface3:#e8e7e0;
-  --border:rgba(0,0,0,0.09);--border-md:rgba(0,0,0,0.16);
-  --text:#1a1917;--text2:#5a5a55;--text3:#8a8a82;
-  --accent:#185FA5;--accent-bg:#e6f1fb;--accent-dark:#0c447c;
-  --success:#0F6E56;--success-bg:#e1f5ee;
-  --warn:#BA7517;--warn-bg:#faeeda;
-  --danger:#A32D2D;--danger-bg:#fcebeb;
-  --purple:#534AB7;--purple-bg:#eeedfe;
-  --r:10px;--rl:14px;
+  --bg:#F0F2F5;
+  --surface:#FFFFFF;
+  --surface2:#F7F8FA;
+  --surface3:#EEF0F4;
+  --border:rgba(30,40,80,0.08);
+  --border-md:rgba(30,40,80,0.14);
+  --text:#1C2333;
+  --text2:#4A5270;
+  --text3:#8A93B0;
+  --accent:#2563EB;
+  --accent-bg:#EEF4FF;
+  --accent-dark:#1D4ED8;
+  --success:#0A7D5A;
+  --success-bg:#E6F8F2;
+  --warn:#C07A0A;
+  --warn-bg:#FFF7E6;
+  --danger:#C0302A;
+  --danger-bg:#FFF0EF;
+  --purple:#5B48D9;
+  --purple-bg:#F0EEFF;
+  --onedrive:#0078D4;
+  --onedrive-bg:#E6F3FC;
+  --r:8px;--rl:12px;
+  --shadow:0 1px 4px rgba(30,40,80,0.07),0 4px 16px rgba(30,40,80,0.05);
+  --shadow-sm:0 1px 3px rgba(30,40,80,0.08);
 }
-@media(prefers-color-scheme:dark){:root{
-  --bg:#18181a;--surface:#242428;--surface2:#2e2e33;--surface3:#38383e;
-  --border:rgba(255,255,255,0.09);--border-md:rgba(255,255,255,0.16);
-  --text:#f0efeb;--text2:#b0afa8;--text3:#787872;
-  --accent:#85B7EB;--accent-bg:#042C53;--accent-dark:#B5D4F4;
-  --success:#5DCAA5;--success-bg:#04342C;
-  --warn:#EF9F27;--warn-bg:#412402;
-  --danger:#F09595;--danger-bg:#501313;
-  --purple:#AFA9EC;--purple-bg:#26215C;
-}}
+
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
 
 /* ===LOGIN=== */
-#loginScreen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999}
-.login-box{background:var(--surface);border:0.5px solid var(--border-md);border-radius:var(--rl);padding:36px 32px;width:360px;max-width:94vw}
-.login-logo{text-align:center;margin-bottom:28px}
-.login-logo .brand{font-size:22px;font-weight:700;color:var(--accent);letter-spacing:-0.5px}
-.login-logo .sub{font-size:12px;color:var(--text3);margin-top:4px}
+#loginScreen{position:fixed;inset:0;background:linear-gradient(135deg,#EEF4FF 0%,#F0F2F5 50%,#E8EDF8 100%);display:flex;align-items:center;justify-content:center;z-index:9999}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px 36px;width:380px;max-width:94vw;box-shadow:0 8px 40px rgba(37,99,235,0.10)}
+.login-logo{text-align:center;margin-bottom:32px}
+.login-logo .brand-icon{width:52px;height:52px;background:linear-gradient(135deg,#2563EB,#1D4ED8);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 4px 16px rgba(37,99,235,0.25)}
+.login-logo .brand-icon i{font-size:26px;color:#fff}
+.login-logo .brand{font-size:20px;font-weight:700;color:var(--text);letter-spacing:-0.5px}
+.login-logo .sub{font-size:12px;color:var(--text3);margin-top:3px}
 .login-box .form-row{margin-bottom:14px}
-.login-box label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px}
-.login-box input{width:100%;padding:9px 12px;border:0.5px solid var(--border-md);border-radius:var(--r);background:var(--surface2);color:var(--text);font-size:14px;outline:none;transition:border-color .15s}
-.login-box input:focus{border-color:var(--accent)}
-.login-err{background:var(--danger-bg);color:var(--danger);border-radius:var(--r);padding:8px 12px;font-size:13px;margin-bottom:14px;display:none}
-.login-btn{width:100%;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;transition:opacity .15s}
-.login-btn:hover{opacity:.9}
-.login-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:14px}
+.login-box label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;letter-spacing:0.1px}
+.login-box input{width:100%;padding:10px 13px;border:1px solid var(--border-md);border-radius:var(--r);background:var(--surface2);color:var(--text);font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.login-box input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,0.1)}
+.login-err{background:var(--danger-bg);color:var(--danger);border-radius:var(--r);padding:9px 13px;font-size:13px;margin-bottom:14px;display:none;border:1px solid rgba(192,48,42,0.18)}
+.login-btn{width:100%;padding:11px;background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:600;cursor:pointer;margin-top:6px;transition:opacity .15s,transform .1s;letter-spacing:0.1px}
+.login-btn:hover{opacity:.93;transform:translateY(-1px)}
+.login-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:16px}
 
 /* ===SHELL=== */
 #appShell{display:none}
 .shell{display:flex;min-height:100vh}
-.sidebar{width:220px;background:var(--surface);border-right:0.5px solid var(--border);flex-shrink:0;display:flex;flex-direction:column}
+.sidebar{width:228px;background:var(--surface);border-right:1px solid var(--border);flex-shrink:0;display:flex;flex-direction:column;box-shadow:1px 0 0 var(--border)}
 .main{flex:1;overflow-x:hidden;display:flex;flex-direction:column;min-height:100vh}
-.topbar{background:var(--surface);border-bottom:0.5px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
 .content{padding:24px;flex:1}
 
 /* sidebar */
-.sidebar-logo{padding:16px 20px 14px;border-bottom:0.5px solid var(--border)}
-.sidebar-logo .brand{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:-.3px}
+.sidebar-logo{padding:18px 20px 16px;border-bottom:1px solid var(--border)}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#2563EB,#1D4ED8);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon i{font-size:16px;color:#fff}
+.sidebar-logo .brand{font-size:14px;font-weight:700;color:var(--text);letter-spacing:-.3px}
 .sidebar-logo .sub{font-size:11px;color:var(--text3);margin-top:1px}
-.nav-section{padding:10px 0 4px}
-.nav-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;padding:0 16px 5px}
-.nav-item{display:flex;align-items:center;gap:10px;padding:8px 16px;cursor:pointer;color:var(--text2);font-size:13px;border-left:2px solid transparent;transition:background .12s,color .12s}
+.nav-section{padding:12px 0 4px}
+.nav-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.9px;padding:0 16px 6px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 14px;margin:1px 8px;cursor:pointer;color:var(--text2);font-size:13px;border-radius:var(--r);transition:background .12s,color .12s}
 .nav-item:hover{background:var(--surface2);color:var(--text)}
-.nav-item.active{color:var(--accent);background:var(--accent-bg);border-left-color:var(--accent);font-weight:500}
-.nav-item i{font-size:16px}
-.sidebar-footer{margin-top:auto;border-top:0.5px solid var(--border);padding:12px 16px}
-.user-chip{display:flex;align-items:center;gap:10px}
-.user-avatar{width:30px;height:30px;border-radius:50%;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent);flex-shrink:0}
-.user-name{font-size:13px;font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-item.active{color:var(--accent);background:var(--accent-bg);font-weight:600}
+.nav-item i{font-size:16px;flex-shrink:0}
+.sidebar-footer{margin-top:auto;border-top:1px solid var(--border);padding:14px 16px}
+.user-chip{display:flex;align-items:center;gap:9px}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent-bg),#D6E6FF);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent);flex-shrink:0;border:1.5px solid rgba(37,99,235,0.15)}
+.user-name{font-size:13px;font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
 .user-role{font-size:11px;color:var(--text3)}
 
 /* topbar */
-.page-title{font-size:15px;font-weight:500}
-.topbar-right{display:flex;align-items:center;gap:10px}
-.gs-badge{display:flex;align-items:center;gap:5px;font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500;cursor:pointer}
-.gs-ok{background:var(--success-bg);color:var(--success)}
-.gs-err{background:var(--danger-bg);color:var(--danger)}
-.gs-pending{background:var(--warn-bg);color:var(--warn)}
+.page-title{font-size:15px;font-weight:600;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.gs-badge{display:flex;align-items:center;gap:5px;font-size:11px;padding:5px 11px;border-radius:20px;font-weight:600;cursor:pointer;letter-spacing:0.1px}
+.gs-ok{background:var(--success-bg);color:var(--success);border:1px solid rgba(10,125,90,0.15)}
+.gs-err{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(192,48,42,0.15)}
+.gs-pending{background:var(--warn-bg);color:var(--warn);border:1px solid rgba(192,122,10,0.15)}
+.od-badge{display:flex;align-items:center;gap:5px;font-size:11px;padding:5px 11px;border-radius:20px;font-weight:600;cursor:pointer;letter-spacing:0.1px}
+.od-ok{background:var(--onedrive-bg);color:var(--onedrive);border:1px solid rgba(0,120,212,0.2)}
+.od-pending{background:var(--surface3);color:var(--text3);border:1px solid var(--border-md)}
 
 /* btns */
-.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r);border:0.5px solid var(--border-md);background:var(--surface);color:var(--text);cursor:pointer;font-size:13px;font-weight:500;transition:background .12s}
-.btn:hover{background:var(--surface2)}
-.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-.btn-primary:hover{opacity:.9}
-.btn-sm{padding:5px 10px;font-size:12px}
-.btn-danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r);border:1px solid var(--border-md);background:var(--surface);color:var(--text);cursor:pointer;font-size:13px;font-weight:500;transition:background .12s,box-shadow .12s;box-shadow:var(--shadow-sm)}
+.btn:hover{background:var(--surface2);box-shadow:var(--shadow)}
+.btn-primary{background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(37,99,235,0.2)}
+.btn-primary:hover{opacity:.93;box-shadow:0 4px 16px rgba(37,99,235,0.28)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-onedrive{background:linear-gradient(135deg,#0078D4,#005AA3);color:#fff;border-color:transparent;box-shadow:0 2px 8px rgba(0,120,212,0.2)}
+.btn-onedrive:hover{opacity:.93}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border-color:rgba(192,48,42,0.2)}
 .btn i{font-size:15px}
 
 /* metrics */
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:22px}
-.metric{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rl);padding:15px 18px}
-.metric-label{font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
-.metric-value{font-size:25px;font-weight:700;color:var(--text);letter-spacing:-.5px}
-.metric-sub{font-size:12px;color:var(--text3);margin-top:3px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:22px}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px;box-shadow:var(--shadow-sm)}
+.metric-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+.metric-label{font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}
+.metric-value{font-size:26px;font-weight:700;color:var(--text);letter-spacing:-.8px;line-height:1}
+.metric-sub{font-size:12px;color:var(--text3);margin-top:5px}
 
 /* badge */
-.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
-.b-ok{background:var(--success-bg);color:var(--success)}
-.b-warn{background:var(--warn-bg);color:var(--warn)}
-.b-err{background:var(--danger-bg);color:var(--danger)}
-.b-info{background:var(--accent-bg);color:var(--accent)}
-.b-purple{background:var(--purple-bg);color:var(--purple)}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:0.1px}
+.b-ok{background:var(--success-bg);color:var(--success);border:1px solid rgba(10,125,90,0.15)}
+.b-warn{background:var(--warn-bg);color:var(--warn);border:1px solid rgba(192,122,10,0.15)}
+.b-err{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(192,48,42,0.15)}
+.b-info{background:var(--accent-bg);color:var(--accent);border:1px solid rgba(37,99,235,0.15)}
+.b-purple{background:var(--purple-bg);color:var(--purple);border:1px solid rgba(91,72,217,0.15)}
 
 /* charts */
-.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
-.chart-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rl);padding:18px}
-.chart-card h3{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:12px;text-transform:uppercase;letter-spacing:.4px}
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:20px;box-shadow:var(--shadow-sm)}
+.chart-card h3{font-size:11px;font-weight:700;color:var(--text3);margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px}
 .chart-wrap{position:relative;width:100%;height:190px}
 
 /* table */
-.table-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rl);overflow:hidden}
-.table-header{padding:12px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid var(--border);flex-wrap:wrap;gap:8px}
-.table-header h3{font-size:14px;font-weight:500}
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;box-shadow:var(--shadow-sm)}
+.table-header{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px;background:var(--surface)}
+.table-header h3{font-size:14px;font-weight:600;color:var(--text)}
 .search-wrap{position:relative}
 .search-wrap i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px}
-.s-input{padding:6px 10px 6px 30px;border:0.5px solid var(--border-md);border-radius:var(--r);background:var(--surface2);color:var(--text);font-size:12px;width:190px;outline:none}
-.s-input:focus{border-color:var(--accent)}
+.s-input{padding:7px 11px 7px 32px;border:1px solid var(--border-md);border-radius:var(--r);background:var(--surface2);color:var(--text);font-size:12px;width:200px;outline:none;transition:border-color .15s,box-shadow .15s}
+.s-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,0.08)}
 table{width:100%;border-collapse:collapse}
-thead th{padding:9px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;border-bottom:0.5px solid var(--border);background:var(--surface2);white-space:nowrap}
-tbody tr{border-bottom:0.5px solid var(--border);transition:background .1s}
+thead th{padding:9px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);background:var(--surface2);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
 tbody tr:hover{background:var(--surface2)}
 tbody tr:last-child{border-bottom:none}
-td{padding:10px 14px;font-size:13px;vertical-align:middle}
-.action-btn{background:none;border:none;cursor:pointer;color:var(--text3);padding:3px 5px;border-radius:6px;font-size:15px;transition:background .1s,color .1s}
-.action-btn:hover{background:var(--surface2);color:var(--text)}
-.empty-state{text-align:center;padding:44px 20px;color:var(--text3)}
-.empty-state i{font-size:36px;display:block;margin-bottom:10px}
+td{padding:11px 16px;font-size:13px;vertical-align:middle}
+.action-btn{background:none;border:none;cursor:pointer;color:var(--text3);padding:4px 6px;border-radius:6px;font-size:15px;transition:background .1s,color .1s}
+.action-btn:hover{background:var(--surface3);color:var(--text)}
+.empty-state{text-align:center;padding:48px 20px;color:var(--text3)}
+.empty-state i{font-size:38px;display:block;margin-bottom:12px;opacity:.5}
+.empty-state p{font-size:13px}
 
 /* modal */
-.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:500}
-.modal{background:var(--surface);border-radius:var(--rl);border:0.5px solid var(--border-md);width:620px;max-width:96vw;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column}
-.modal-head{padding:16px 20px 12px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
-.modal-head h2{font-size:15px;font-weight:600}
-.modal-body{padding:20px;flex:1;overflow-y:auto}
-.modal-foot{padding:12px 20px;border-top:0.5px solid var(--border);display:flex;justify-content:flex-end;gap:10px;flex-shrink:0}
-.form-row{margin-bottom:14px}
-.form-row label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:4px}
-.form-row input,.form-row select,.form-row textarea{width:100%;padding:8px 11px;border:0.5px solid var(--border-md);border-radius:var(--r);background:var(--surface2);color:var(--text);font-size:13px;outline:none;transition:border-color .15s}
-.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--accent)}
-.form-row textarea{resize:vertical;min-height:60px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(30,40,80,.3);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:500}
+.modal{background:var(--surface);border-radius:16px;border:1px solid var(--border);width:640px;max-width:96vw;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(30,40,80,.15)}
+.modal-head{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-head h2{font-size:16px;font-weight:700;color:var(--text)}
+.modal-body{padding:22px;flex:1;overflow-y:auto}
+.modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;flex-shrink:0;background:var(--surface2)}
+.form-row{margin-bottom:15px}
+.form-row label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;letter-spacing:0.1px}
+.form-row input,.form-row select,.form-row textarea{width:100%;padding:9px 12px;border:1px solid var(--border-md);border-radius:var(--r);background:var(--surface2);color:var(--text);font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,0.09)}
+.form-row textarea{resize:vertical;min-height:64px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .form-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 
-/* system rows in modal */
+/* system table in modal */
 .sys-table{width:100%;border-collapse:collapse;margin-top:6px}
-.sys-table th{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;padding:6px 8px;border-bottom:0.5px solid var(--border);text-align:left}
+.sys-table th{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;padding:7px 8px;border-bottom:1px solid var(--border);text-align:left;letter-spacing:.4px}
 .sys-table td{padding:5px 4px;vertical-align:middle}
-.sys-table input,.sys-table select{padding:6px 8px;font-size:12px;border:0.5px solid var(--border-md);border-radius:8px;background:var(--surface2);color:var(--text);outline:none;width:100%}
+.sys-table input,.sys-table select{padding:7px 9px;font-size:12px;border:1px solid var(--border-md);border-radius:7px;background:var(--surface2);color:var(--text);outline:none;width:100%;transition:border-color .15s}
 .sys-table input:focus,.sys-table select:focus{border-color:var(--accent)}
-.add-sys-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px dashed var(--border-md);border-radius:var(--r);background:none;color:var(--text3);cursor:pointer;font-size:12px;margin-top:8px;width:100%;justify-content:center;transition:border-color .15s,color .15s}
-.add-sys-btn:hover{border-color:var(--accent);color:var(--accent)}
+.add-sys-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;border:1.5px dashed var(--border-md);border-radius:var(--r);background:none;color:var(--text3);cursor:pointer;font-size:12px;margin-top:8px;width:100%;justify-content:center;transition:border-color .15s,color .15s,background .15s}
+.add-sys-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
 
-/* upload */
-.upload-zone{border:1.5px dashed var(--border-md);border-radius:var(--r);padding:18px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+/* upload zone */
+.upload-zone{border:1.5px dashed var(--border-md);border-radius:var(--r);padding:20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
 .upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:var(--accent-bg)}
-.upload-zone i{font-size:26px;color:var(--text3);display:block;margin-bottom:6px}
+.upload-zone i{font-size:28px;color:var(--text3);display:block;margin-bottom:7px}
 .upload-zone p{font-size:12px;color:var(--text3)}
 .upload-zone strong{color:var(--accent)}
-.file-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
-.file-item{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--surface2);border-radius:var(--r);font-size:12px}
-.file-item i{color:var(--accent);font-size:15px}
-.file-item .fname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.file-item .fsize{color:var(--text3);flex-shrink:0}
 
-/* project card in list */
-.proj-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rl);margin-bottom:14px;overflow:hidden;transition:box-shadow .15s}
-.proj-card:hover{border-color:var(--border-md)}
-.proj-card-head{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:12px}
-.proj-card-title{font-weight:600;font-size:14px}
+/* project card */
+.proj-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);margin-bottom:14px;overflow:hidden;transition:box-shadow .15s,border-color .15s;box-shadow:var(--shadow-sm)}
+.proj-card:hover{border-color:var(--border-md);box-shadow:var(--shadow)}
+.proj-card-head{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:12px}
+.proj-card-title{font-weight:700;font-size:14px;color:var(--text)}
 .proj-card-meta{font-size:12px;color:var(--text3);margin-top:2px}
-.proj-card-body{border-top:0.5px solid var(--border);padding:0}
-.sys-row{display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr auto;gap:0;border-bottom:0.5px solid var(--border);align-items:center}
+.proj-card-body{border-top:1px solid var(--border);padding:0}
+.sys-row{display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr auto;gap:0;border-bottom:1px solid var(--border);align-items:center}
 .sys-row:last-child{border-bottom:none}
-.sys-row>div{padding:9px 14px;font-size:12px}
+.sys-row>div{padding:10px 16px;font-size:12px}
 .sys-row-head{background:var(--surface2)}
-.sys-row-head>div{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;padding:7px 14px}
-.sys-total{border-top:0.5px solid var(--border);padding:9px 14px;display:flex;justify-content:flex-end;gap:6px;align-items:center;background:var(--surface2);font-size:12px;font-weight:600;color:var(--text)}
+.sys-row-head>div{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;padding:7px 16px;letter-spacing:.4px}
+.sys-total{border-top:1px solid var(--border);padding:10px 16px;display:flex;justify-content:flex-end;gap:8px;align-items:center;background:var(--surface2);font-size:12px;font-weight:700;color:var(--text)}
 
-/* gs config */
-.info-box{background:var(--accent-bg);border:0.5px solid rgba(24,95,165,.2);border-radius:var(--r);padding:14px;margin-bottom:16px;font-size:13px}
-.info-box strong{display:block;color:var(--text);margin-bottom:3px;font-weight:600}
+/* info box */
+.info-box{background:var(--accent-bg);border:1px solid rgba(37,99,235,.14);border-radius:var(--r);padding:14px 16px;margin-bottom:16px;font-size:13px}
+.info-box strong{display:block;color:var(--text);margin-bottom:3px;font-weight:700}
 .info-box span{color:var(--text2);font-size:12px}
+.info-box-onedrive{background:var(--onedrive-bg);border-color:rgba(0,120,212,.18)}
 .step-list{counter-reset:step;list-style:none;padding:0}
-.step-list li{counter-increment:step;padding:8px 0 8px 36px;position:relative;font-size:13px;color:var(--text2);border-bottom:0.5px solid var(--border)}
+.step-list li{counter-increment:step;padding:9px 0 9px 38px;position:relative;font-size:13px;color:var(--text2);border-bottom:1px solid var(--border)}
 .step-list li:last-child{border-bottom:none}
-.step-list li::before{content:counter(step);position:absolute;left:0;top:8px;width:22px;height:22px;background:var(--accent-bg);color:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
-.sync-log{font-size:12px;color:var(--text3);margin-top:10px;max-height:120px;overflow-y:auto;background:var(--surface2);border-radius:var(--r);padding:8px 12px}
-.sync-log div{padding:2px 0;border-bottom:0.5px solid var(--border)}
+.step-list li::before{content:counter(step);position:absolute;left:0;top:9px;width:24px;height:24px;background:var(--accent-bg);color:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:1px solid rgba(37,99,235,.2)}
+.sync-log{font-size:12px;color:var(--text3);margin-top:10px;max-height:130px;overflow-y:auto;background:var(--surface2);border-radius:var(--r);padding:10px 13px;border:1px solid var(--border)}
+.sync-log div{padding:2px 0;border-bottom:1px solid var(--border)}
 .sync-log div:last-child{border:none}
 
 /* filter bar */
-.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
-.filter-bar select{padding:6px 10px;border:0.5px solid var(--border-md);border-radius:var(--r);background:var(--surface);color:var(--text);font-size:12px;cursor:pointer;outline:none}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.filter-bar select{padding:7px 11px;border:1px solid var(--border-md);border-radius:var(--r);background:var(--surface);color:var(--text);font-size:12px;cursor:pointer;outline:none;box-shadow:var(--shadow-sm)}
 
 /* tabs */
-.tabs{display:flex;gap:0;margin-bottom:18px;border-bottom:0.5px solid var(--border)}
-.tab{padding:8px 16px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .12s}
-.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tabs{display:flex;gap:0;margin-bottom:20px;border-bottom:1px solid var(--border)}
+.tab{padding:9px 18px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .12s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
 .tab:hover:not(.active){color:var(--text)}
+
+/* section heading */
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-head h2{font-size:16px;font-weight:700;color:var(--text)}
+.section-head p{font-size:13px;color:var(--text3);margin-top:2px}
+
+/* OneDrive specific */
+.od-status-card{border-radius:var(--rl);padding:16px 18px;margin-bottom:20px;display:flex;align-items:center;gap:14px}
+.od-status-card.connected{background:var(--onedrive-bg);border:1px solid rgba(0,120,212,.2)}
+.od-status-card.disconnected{background:var(--surface3);border:1px solid var(--border-md)}
+.od-status-icon{width:44px;height:44px;border-radius:10px;background:#0078D4;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.od-status-icon.grey{background:var(--text3)}
+.od-status-icon i{font-size:22px;color:#fff}
+.od-folder-badge{display:inline-flex;align-items:center;gap:5px;background:var(--onedrive-bg);border:1px solid rgba(0,120,212,.2);border-radius:6px;padding:3px 10px;font-size:12px;color:var(--onedrive);font-weight:500;margin-top:4px}
+.file-od-status{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px}
+.fod-ok{background:var(--onedrive-bg);color:var(--onedrive)}
+.fod-pending{background:var(--warn-bg);color:var(--warn)}
+.fod-error{background:var(--danger-bg);color:var(--danger)}
+.fod-none{background:var(--surface3);color:var(--text3)}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.config-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:20px;margin-bottom:16px;box-shadow:var(--shadow-sm)}
+.config-section h3{font-size:13px;font-weight:700;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.config-section h3 i{font-size:16px}
 
 /* page */
 .page{display:none}.page.active{display:block}
@@ -206,7 +244,7 @@ td{padding:10px 14px;font-size:13px;vertical-align:middle}
 ::-webkit-scrollbar-thumb{background:var(--border-md);border-radius:4px}
 
 /* toast */
-.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:0.5px solid var(--border-md);border-radius:var(--r);padding:12px 18px;font-size:13px;display:flex;align-items:center;gap:10px;z-index:9000;box-shadow:0 4px 20px rgba(0,0,0,.12);transform:translateY(80px);opacity:0;transition:all .3s}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border-md);border-radius:10px;padding:12px 18px;font-size:13px;display:flex;align-items:center;gap:10px;z-index:9000;box-shadow:0 8px 30px rgba(30,40,80,.15);transform:translateY(80px);opacity:0;transition:all .3s;font-weight:500}
 .toast.show{transform:translateY(0);opacity:1}
 .toast.t-ok i{color:var(--success)}.toast.t-err i{color:var(--danger)}.toast.t-info i{color:var(--accent)}
 
@@ -225,6 +263,7 @@ td{padding:10px 14px;font-size:13px;vertical-align:middle}
 <div id="loginScreen">
   <div class="login-box">
     <div class="login-logo">
+      <div class="brand-icon"><i class="ti ti-chart-bar"></i></div>
       <div class="brand">TID BaoGia</div>
       <div class="sub">Hệ thống theo dõi báo giá dự án</div>
     </div>
@@ -241,8 +280,13 @@ td{padding:10px 14px;font-size:13px;vertical-align:middle}
 <div class="shell">
   <aside class="sidebar">
     <div class="sidebar-logo">
-      <div class="brand">TID BaoGia</div>
-      <div class="sub">Theo dõi báo giá dự án</div>
+      <div class="logo-row">
+        <div class="logo-icon"><i class="ti ti-chart-bar"></i></div>
+        <div>
+          <div class="brand">TID BaoGia</div>
+          <div class="sub">Theo dõi báo giá</div>
+        </div>
+      </div>
     </div>
     <div class="nav-section">
       <div class="nav-label">Tổng quan</div>
@@ -252,7 +296,11 @@ td{padding:10px 14px;font-size:13px;vertical-align:middle}
     <div class="nav-section">
       <div class="nav-label">Quản lý</div>
       <div class="nav-item" onclick="navigate('files',this)"><i class="ti ti-folder-open"></i>File chào giá</div>
-      <div class="nav-item" onclick="navigate('users',this)" id="navUsers"><i class="ti ti-users"></i>Quản lý người dùng</div>
+      <div class="nav-item" onclick="navigate('users',this)" id="navUsers"><i class="ti ti-users"></i>Người dùng</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Tích hợp</div>
+      <div class="nav-item" onclick="navigate('onedrive',this)"><i class="ti ti-brand-onedrive"></i>OneDrive</div>
       <div class="nav-item" onclick="navigate('settings',this)"><i class="ti ti-table"></i>Google Sheets</div>
     </div>
     <div class="sidebar-footer">
@@ -271,8 +319,11 @@ td{padding:10px 14px;font-size:13px;vertical-align:middle}
     <div class="topbar">
       <span class="page-title" id="topbarTitle">Dashboard</span>
       <div class="topbar-right">
-        <div class="gs-badge gs-pending" id="gsBadge" onclick="navigate('settings',document.querySelector('.nav-item:nth-child(4)'))">
-          <i class="ti ti-table" style="font-size:13px"></i><span id="gsStatus">Chưa kết nối GSheets</span>
+        <div class="od-badge od-pending" id="odBadge" onclick="navigate('onedrive',document.querySelectorAll('.nav-item')[4])">
+          <i class="ti ti-brand-onedrive" style="font-size:13px"></i><span id="odStatusText">OneDrive chưa kết nối</span>
+        </div>
+        <div class="gs-badge gs-pending" id="gsBadge" onclick="navigate('settings',document.querySelectorAll('.nav-item')[5])">
+          <i class="ti ti-table" style="font-size:13px"></i><span id="gsStatus">GSheets</span>
         </div>
         <button class="btn btn-primary btn-sm" onclick="openProjectModal()"><i class="ti ti-plus"></i>Thêm dự án</button>
       </div>
@@ -286,21 +337,21 @@ td{padding:10px 14px;font-size:13px;vertical-align:middle}
           <div class="chart-card">
             <h3>Giá trị theo trạng thái (tỷ đồng)</h3>
             <div id="lgStatus" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:11px;color:var(--text3)"></div>
-            <div class="chart-wrap"><canvas id="cStatus" role="img" aria-label="Biểu đồ cột giá trị theo trạng thái">Giá trị theo trạng thái.</canvas></div>
+            <div class="chart-wrap"><canvas id="cStatus"></canvas></div>
           </div>
           <div class="chart-card">
             <h3>Phân bổ theo hệ thống</h3>
             <div id="lgSystem" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:11px;color:var(--text3)"></div>
-            <div class="chart-wrap"><canvas id="cSystem" role="img" aria-label="Biểu đồ tròn theo hệ thống">Phân bổ hệ thống.</canvas></div>
+            <div class="chart-wrap"><canvas id="cSystem"></canvas></div>
           </div>
         </div>
         <div class="chart-card" style="margin-bottom:20px">
           <h3>Giá trị báo giá theo tháng (tỷ đồng)</h3>
-          <div class="chart-wrap" style="height:170px"><canvas id="cTrend" role="img" aria-label="Xu hướng theo tháng">Xu hướng tháng.</canvas></div>
+          <div class="chart-wrap" style="height:170px"><canvas id="cTrend"></canvas></div>
         </div>
         <div class="table-card">
           <div class="table-header"><h3>Dự án gần nhất</h3></div>
-          <table><thead><tr><th>Dự án</th><th>Chủ đầu tư</th><th>Số hệ thống</th><th>Tổng giá trị</th><th>Trạng thái chính</th></tr></thead>
+          <table><thead><tr><th>Dự án</th><th>Chủ đầu tư</th><th>Số hệ thống</th><th>Tổng giá trị</th><th>Trạng thái</th></tr></thead>
           <tbody id="dashTBody"></tbody></table>
         </div>
       </div>
@@ -317,22 +368,27 @@ td{padding:10px 14px;font-size:13px;vertical-align:middle}
           <button class="btn btn-sm" onclick="exportCSV()"><i class="ti ti-download"></i>Xuất CSV</button>
         </div>
         <div id="projectList"></div>
-        <div id="projEmpty" class="empty-state" style="display:none"><i class="ti ti-building-off"></i><div>Không có dự án nào</div></div>
+        <div id="projEmpty" class="empty-state" style="display:none"><i class="ti ti-building-off"></i><p>Không có dự án nào phù hợp</p></div>
       </div>
 
       <!-- FILES -->
       <div class="page" id="page-files">
         <div class="table-card">
-          <div class="table-header"><h3>File chào giá đã tải lên (<span id="fileCnt">0</span>)</h3></div>
-          <table><thead><tr><th>Tên file</th><th>Dự án</th><th>Hệ thống</th><th>Kích thước</th><th>Ngày tải</th><th>GSheets</th><th></th></tr></thead>
+          <div class="table-header">
+            <h3>File chào giá đã tải lên (<span id="fileCnt">0</span>)</h3>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-sm" onclick="syncAllFilesToOD()"><i class="ti ti-brand-onedrive"></i>Đồng bộ OneDrive</button>
+            </div>
+          </div>
+          <table><thead><tr><th>Tên file</th><th>Dự án</th><th>Hệ thống</th><th>Kích thước</th><th>Ngày tải</th><th>OneDrive</th><th>GSheets</th><th></th></tr></thead>
           <tbody id="fileTBody"></tbody></table>
-          <div id="fileEmpty" class="empty-state" style="display:none"><i class="ti ti-file-off"></i><div>Chưa có file nào</div></div>
+          <div id="fileEmpty" class="empty-state" style="display:none"><i class="ti ti-file-off"></i><p>Chưa có file nào được tải lên</p></div>
         </div>
       </div>
 
       <!-- USERS -->
       <div class="page" id="page-users">
-        <div class="table-card" style="max-width:600px">
+        <div class="table-card" style="max-width:620px">
           <div class="table-header">
             <h3>Người dùng</h3>
             <button class="btn btn-primary btn-sm" onclick="openUserModal()"><i class="ti ti-plus"></i>Thêm</button>
@@ -342,19 +398,116 @@ td{padding:10px 14px;font-size:13px;vertical-align:middle}
         </div>
       </div>
 
+      <!-- ONEDRIVE -->
+      <div class="page" id="page-onedrive">
+        <div style="max-width:640px">
+          <div class="section-head">
+            <div>
+              <h2 style="display:flex;align-items:center;gap:8px"><i class="ti ti-brand-onedrive" style="color:#0078D4;font-size:20px"></i>Kết nối OneDrive</h2>
+              <p>Lưu trữ file báo giá lên Microsoft OneDrive tự động</p>
+            </div>
+          </div>
+
+          <!-- Status card -->
+          <div class="od-status-card disconnected" id="odStatusCard">
+            <div class="od-status-icon grey" id="odStatusIcon"><i class="ti ti-brand-onedrive"></i></div>
+            <div style="flex:1">
+              <div style="font-weight:700;font-size:14px;color:var(--text)" id="odStatusTitle">Chưa kết nối OneDrive</div>
+              <div style="font-size:12px;color:var(--text3);margin-top:2px" id="odStatusSub">Cấu hình Microsoft App ID để bắt đầu</div>
+              <div id="odFolderBadge" style="display:none;margin-top:6px">
+                <span class="od-folder-badge"><i class="ti ti-folder" style="font-size:13px"></i><span id="odFolderPath">/TID_BaoGia</span></span>
+              </div>
+            </div>
+            <div>
+              <button class="btn btn-sm" id="odConnectBtn" onclick="connectOneDrive()" style="display:none">
+                <i class="ti ti-plug"></i>Kết nối
+              </button>
+              <button class="btn btn-sm btn-danger" id="odDisconnectBtn" onclick="disconnectOneDrive()" style="display:none">
+                <i class="ti ti-plug-off"></i>Ngắt kết nối
+              </button>
+            </div>
+          </div>
+
+          <!-- App registration guide -->
+          <div class="config-section">
+            <h3><i class="ti ti-info-circle" style="color:var(--accent)"></i>Hướng dẫn đăng ký ứng dụng Microsoft Azure</h3>
+            <ol class="step-list">
+              <li>Đăng nhập vào <a href="https://portal.azure.com" target="_blank" style="color:var(--accent)">portal.azure.com</a> bằng tài khoản Microsoft 365</li>
+              <li>Vào <b>Azure Active Directory → App registrations → New registration</b></li>
+              <li>Đặt tên ứng dụng, chọn <b>Accounts in any organizational directory and personal Microsoft accounts</b></li>
+              <li>Redirect URI: chọn <b>Single-page application (SPA)</b>, nhập URL hiện tại của ứng dụng</li>
+              <li>Sau khi tạo, sao chép <b>Application (client) ID</b></li>
+              <li>Vào <b>API permissions → Add permission → Microsoft Graph → Delegated → Files.ReadWrite.All</b></li>
+              <li>Nhấn <b>Grant admin consent</b> (nếu có quyền)</li>
+            </ol>
+          </div>
+
+          <!-- Config form -->
+          <div class="config-section">
+            <h3><i class="ti ti-settings" style="color:var(--text2)"></i>Cấu hình</h3>
+            <div class="form-row">
+              <label>Microsoft Application (Client) ID <span style="color:var(--danger)">*</span></label>
+              <input type="text" id="odClientId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
+            </div>
+            <div class="form-row">
+              <label>Thư mục lưu trữ trên OneDrive</label>
+              <input type="text" id="odFolder" placeholder="/TID_BaoGia/FilesBaoGia" value="/TID_BaoGia/FilesBaoGia">
+            </div>
+            <div class="form-row">
+              <label>Cấu trúc thư mục tự động</label>
+              <select id="odFolderStruct">
+                <option value="project">Theo dự án: /TID_BaoGia/[TênDựÁn]/[File]</option>
+                <option value="system">Theo hệ thống: /TID_BaoGia/[TênDựÁn]/[HệThống]/[File]</option>
+                <option value="date">Theo ngày: /TID_BaoGia/[Năm]/[Tháng]/[File]</option>
+                <option value="flat">Phẳng: /TID_BaoGia/[File]</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-onedrive" onclick="saveODConfig()"><i class="ti ti-device-floppy"></i>Lưu cấu hình</button>
+              <button class="btn" id="odTestBtn" onclick="connectOneDrive()"><i class="ti ti-plug"></i>Kết nối & Kiểm tra</button>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <div class="config-section" id="odStatsSection" style="display:none">
+            <h3><i class="ti ti-chart-pie" style="color:var(--success)"></i>Thống kê đồng bộ</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+              <div style="background:var(--surface2);border-radius:var(--r);padding:13px;border:1px solid var(--border);text-align:center">
+                <div style="font-size:22px;font-weight:700;color:var(--onedrive)" id="odStatTotal">0</div>
+                <div style="font-size:11px;color:var(--text3);margin-top:3px">Tổng file</div>
+              </div>
+              <div style="background:var(--surface2);border-radius:var(--r);padding:13px;border:1px solid var(--border);text-align:center">
+                <div style="font-size:22px;font-weight:700;color:var(--success)" id="odStatSynced">0</div>
+                <div style="font-size:11px;color:var(--text3);margin-top:3px">Đã đồng bộ</div>
+              </div>
+              <div style="background:var(--surface2);border-radius:var(--r);padding:13px;border:1px solid var(--border);text-align:center">
+                <div style="font-size:22px;font-weight:700;color:var(--warn)" id="odStatPending">0</div>
+                <div style="font-size:11px;color:var(--text3);margin-top:3px">Chờ đồng bộ</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sync log -->
+          <div class="sync-log" id="odSyncLog" style="display:none"></div>
+        </div>
+      </div>
+
       <!-- SETTINGS (Google Sheets) -->
       <div class="page" id="page-settings">
-        <div style="max-width:580px">
-          <div class="info-box" style="margin-bottom:20px">
-            <strong><i class="ti ti-table" style="vertical-align:-2px;margin-right:6px;color:var(--accent)"></i>Kết nối Google Sheets</strong>
-            <span>Tất cả dữ liệu dự án sẽ được đọc/ghi tự động lên Google Sheets thông qua Apps Script Web App URL.</span>
+        <div style="max-width:600px">
+          <div class="section-head">
+            <div>
+              <h2 style="display:flex;align-items:center;gap:8px"><i class="ti ti-table" style="color:var(--accent);font-size:20px"></i>Google Sheets</h2>
+              <p>Đồng bộ dữ liệu báo giá lên Google Sheets qua Apps Script</p>
+            </div>
           </div>
-          <div class="table-card" style="padding:20px;margin-bottom:16px">
-            <h3 style="font-size:13px;font-weight:600;margin-bottom:14px">Hướng dẫn cài đặt</h3>
+
+          <div class="config-section">
+            <h3><i class="ti ti-list-check" style="color:var(--text2)"></i>Hướng dẫn cài đặt</h3>
             <ol class="step-list">
-              <li>Tạo Google Sheet mới, đặt tên sheet là <b>BaoGia</b> và sheet thứ 2 là <b>Users</b></li>
-              <li>Vào <b>Tiện ích mở rộng → Apps Script</b>, dán đoạn script bên dưới vào</li>
-              <li>Chọn <b>Triển khai → Triển khai mới → Web App</b>, cấp quyền <i>Ai cũng có thể truy cập</i></li>
+              <li>Tạo Google Sheet mới, đặt tên sheet là <b>BaoGia</b></li>
+              <li>Vào <b>Tiện ích mở rộng → Apps Script</b>, dán script bên dưới</li>
+              <li>Chọn <b>Triển khai → Web App</b>, cấp quyền <i>Ai cũng có thể truy cập</i></li>
               <li>Sao chép <b>Web App URL</b> và dán vào ô bên dưới</li>
               <li>Nhấn <b>Kiểm tra kết nối</b> rồi <b>Lưu cấu hình</b></li>
             </ol>
@@ -362,19 +515,24 @@ td{padding:10px 14px;font-size:13px;vertical-align:middle}
               <button class="btn btn-sm" onclick="copyScript()"><i class="ti ti-copy"></i>Sao chép Apps Script</button>
             </div>
           </div>
-          <div class="form-row">
-            <label>Web App URL (Google Apps Script)</label>
-            <input type="url" id="gsUrl" placeholder="https://script.google.com/macros/s/xxxx/exec">
+
+          <div class="config-section">
+            <h3><i class="ti ti-settings" style="color:var(--text2)"></i>Cấu hình kết nối</h3>
+            <div class="form-row">
+              <label>Web App URL (Google Apps Script)</label>
+              <input type="url" id="gsUrl" placeholder="https://script.google.com/macros/s/xxxx/exec">
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="saveGsConfig()"><i class="ti ti-device-floppy"></i>Lưu cấu hình</button>
+              <button class="btn" onclick="testGs()"><i class="ti ti-plug"></i>Kiểm tra kết nối</button>
+              <button class="btn" onclick="syncAllToGs()"><i class="ti ti-refresh"></i>Đồng bộ toàn bộ</button>
+            </div>
+            <div id="gsTestResult" style="margin-top:12px"></div>
+            <div class="sync-log" id="syncLog" style="display:none;margin-top:12px"></div>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button class="btn btn-primary" onclick="saveGsConfig()"><i class="ti ti-device-floppy"></i>Lưu cấu hình</button>
-            <button class="btn" onclick="testGs()"><i class="ti ti-plug"></i>Kiểm tra kết nối</button>
-            <button class="btn" onclick="syncAllToGs()"><i class="ti ti-refresh"></i>Đồng bộ toàn bộ lên Sheets</button>
-          </div>
-          <div id="gsTestResult" style="margin-top:12px"></div>
-          <div class="sync-log" id="syncLog" style="display:none"></div>
         </div>
       </div>
+
     </div>
   </div>
 </div>
@@ -420,11 +578,9 @@ td{padding:10px 14px;font-size:13px;vertical-align:middle}
         <textarea id="fProjNote" placeholder="Ghi chú thêm về dự án..."></textarea>
       </div>
     </div>
-
-    <!-- SYSTEMS -->
     <div style="margin-top:4px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-        <label style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px">Hệ thống & Báo giá</label>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <label style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px">Hệ thống & Báo giá</label>
         <span style="font-size:11px;color:var(--text3)">Thêm từng hệ thống với giá trị riêng</span>
       </div>
       <table class="sys-table">
@@ -449,7 +605,7 @@ td{padding:10px 14px;font-size:13px;vertical-align:middle}
 
 <!-- USER MODAL -->
 <div class="modal-backdrop" id="userModal" style="display:none">
-<div class="modal" style="width:420px">
+<div class="modal" style="width:440px">
   <div class="modal-head"><h2 id="userModalTitle">Thêm người dùng</h2><button class="action-btn" onclick="closeUserModal()"><i class="ti ti-x"></i></button></div>
   <div class="modal-body">
     <input type="hidden" id="editUserId">
@@ -490,22 +646,17 @@ function initUsers() {
 function doLogin() {
   const u = document.getElementById('loginUser').value.trim();
   const p = document.getElementById('loginPass').value;
-  const users = getUsers();
-  const found = users.find(x => x.username === u && x.password === p && x.status === 'active');
+  const found = getUsers().find(x => x.username === u && x.password === p && x.status === 'active');
   if (!found) {
     document.getElementById('loginErr').style.display = 'block';
     document.getElementById('loginErrMsg').textContent = 'Tên đăng nhập hoặc mật khẩu không đúng.';
     return;
   }
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ id: found.id, username: found.username, fullname: found.fullname, role: found.role }));
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ id:found.id, username:found.username, fullname:found.fullname, role:found.role }));
   bootApp(found);
 }
 
-function doLogout() {
-  localStorage.removeItem(SESSION_KEY);
-  location.reload();
-}
-
+function doLogout() { localStorage.removeItem(SESSION_KEY); location.reload(); }
 function getCurrentUser() { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }
 
 function bootApp(user) {
@@ -515,13 +666,15 @@ function bootApp(user) {
   document.getElementById('sidebarUsername').textContent = user.fullname || user.username;
   document.getElementById('sidebarRole').textContent = user.role === 'admin' ? 'Quản trị viên' : user.role === 'sales' ? 'Kinh doanh' : 'Xem';
   if (user.role !== 'admin') document.getElementById('navUsers').style.display = 'none';
-  loadSample(); renderDashboard(); updateGsBadge();
+  loadSample(); renderDashboard(); updateGsBadge(); updateODBadge();
 }
 
 // ============ DATA ============
 const PROJ_KEY = 'tid_projects';
 const FILES_KEY = 'tid_files';
 const GS_KEY = 'tid_gs_config';
+const OD_KEY = 'tid_od_config';
+const OD_TOKEN_KEY = 'tid_od_token';
 
 let projects = [];
 let allFiles = [];
@@ -535,21 +688,267 @@ function saveData() {
   localStorage.setItem(FILES_KEY, JSON.stringify(allFiles));
 }
 
-/* Project shape:
-{
-  id, name, contractor, owner, date, status, note, createdAt,
-  systems: [{ id, name, value, status, fileIds:[] }]
-}
-*/
-
 const STATUS_CFG = {
   'Đang xử lý': 'b-info',
   'Chờ phản hồi': 'b-warn',
   'Thắng thầu': 'b-ok',
   'Thua thầu': 'b-err',
 };
-const CHART_COLS = ['#185FA5','#0F6E56','#BA7517','#A32D2D','#534AB7','#D85A30','#1D9E75','#3C3489'];
+const CHART_COLS = ['#2563EB','#0A7D5A','#C07A0A','#C0302A','#5B48D9','#D85A30','#1D9E75','#3C3489'];
 const SYSTEMS_LIST = ['PCCC','Điện','Điều hòa không khí (HVAC)','Cấp thoát nước','Camera & An ninh','Mạng & IT','Thang máy','BMS/EMS','Phòng sạch','Khác'];
+
+// ============ ONEDRIVE ============
+const OD_SCOPES = 'openid profile User.Read Files.ReadWrite.All offline_access';
+const OD_AUTHORITY = 'https://login.microsoftonline.com/common/oauth2/v2.0';
+
+function getODConfig() { return JSON.parse(localStorage.getItem(OD_KEY) || '{}'); }
+function saveODConfigStore(c) { localStorage.setItem(OD_KEY, JSON.stringify(c)); }
+function getODToken() { return JSON.parse(localStorage.getItem(OD_TOKEN_KEY) || 'null'); }
+function saveODToken(t) { localStorage.setItem(OD_TOKEN_KEY, JSON.stringify(t)); }
+function clearODToken() { localStorage.removeItem(OD_TOKEN_KEY); }
+
+function loadODConfig() {
+  const c = getODConfig();
+  if (c.clientId) document.getElementById('odClientId').value = c.clientId;
+  if (c.folder) document.getElementById('odFolder').value = c.folder;
+  if (c.folderStruct) document.getElementById('odFolderStruct').value = c.folderStruct;
+  updateODStatusCard();
+}
+
+function saveODConfig() {
+  const clientId = document.getElementById('odClientId').value.trim();
+  const folder = document.getElementById('odFolder').value.trim() || '/TID_BaoGia/FilesBaoGia';
+  const folderStruct = document.getElementById('odFolderStruct').value;
+  if (!clientId) { showToast('Vui lòng nhập Application Client ID!', 'err'); return; }
+  if (!/^[0-9a-f-]{36}$/i.test(clientId)) { showToast('Client ID không đúng định dạng GUID!', 'err'); return; }
+  saveODConfigStore({ clientId, folder, folderStruct });
+  showToast('Đã lưu cấu hình OneDrive!', 'ok');
+  document.getElementById('odTestBtn').textContent = '';
+  document.getElementById('odTestBtn').innerHTML = '<i class="ti ti-plug"></i>Kết nối & Kiểm tra';
+}
+
+function connectOneDrive() {
+  const c = getODConfig();
+  if (!c.clientId) {
+    showToast('Vui lòng lưu cấu hình trước!', 'err');
+    return;
+  }
+  const redirectUri = encodeURIComponent(window.location.href.split('?')[0].split('#')[0]);
+  const state = 'od_' + Math.random().toString(36).slice(2);
+  sessionStorage.setItem('od_state', state);
+  const authUrl = `${OD_AUTHORITY}/authorize?client_id=${c.clientId}&response_type=token&redirect_uri=${redirectUri}&scope=${encodeURIComponent(OD_SCOPES)}&state=${state}&response_mode=fragment`;
+  showToast('Đang mở cửa sổ đăng nhập Microsoft...', 'info');
+  const popup = window.open(authUrl, 'mslogin', 'width=520,height=600,resizable=yes');
+  if (!popup) {
+    showToast('Trình duyệt đã chặn popup. Vui lòng cho phép popup!', 'err');
+    return;
+  }
+  const poll = setInterval(() => {
+    try {
+      const url = popup.location.href;
+      if (url.includes('access_token=') || url.includes('#')) {
+        clearInterval(poll);
+        popup.close();
+        const hash = url.split('#')[1] || '';
+        const params = new URLSearchParams(hash);
+        const token = params.get('access_token');
+        const expiresIn = parseInt(params.get('expires_in') || '3600');
+        const retState = params.get('state');
+        if (token && retState === sessionStorage.getItem('od_state')) {
+          saveODToken({ token, expiresAt: Date.now() + expiresIn * 1000 });
+          updateODStatusCard();
+          updateODBadge();
+          showToast('Kết nối OneDrive thành công!', 'ok');
+          fetchODUserInfo(token);
+          updateODStats();
+        } else {
+          showToast('Đăng nhập bị hủy hoặc lỗi xác thực!', 'err');
+        }
+      }
+    } catch(e) { /* cross-origin, keep polling */ }
+    if (popup.closed) { clearInterval(poll); }
+  }, 500);
+}
+
+async function fetchODUserInfo(token) {
+  try {
+    const r = await fetch('https://graph.microsoft.com/v1.0/me', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    const data = await r.json();
+    if (data.displayName) {
+      const c = getODConfig();
+      saveODConfigStore({ ...c, accountName: data.displayName, accountEmail: data.mail || data.userPrincipalName });
+      updateODStatusCard();
+    }
+  } catch(e) { console.warn('OD user info failed', e); }
+}
+
+function disconnectOneDrive() {
+  if (!confirm('Ngắt kết nối OneDrive? Các file đã đồng bộ vẫn được giữ nguyên trên cloud.')) return;
+  clearODToken();
+  const c = getODConfig();
+  delete c.accountName; delete c.accountEmail;
+  saveODConfigStore(c);
+  updateODStatusCard(); updateODBadge();
+  showToast('Đã ngắt kết nối OneDrive', 'info');
+}
+
+function isODConnected() {
+  const t = getODToken();
+  return t && t.token && Date.now() < t.expiresAt;
+}
+
+function updateODStatusCard() {
+  const connected = isODConnected();
+  const c = getODConfig();
+  const card = document.getElementById('odStatusCard');
+  const icon = document.getElementById('odStatusIcon');
+  const title = document.getElementById('odStatusTitle');
+  const sub = document.getElementById('odStatusSub');
+  const folderBadge = document.getElementById('odFolderBadge');
+  const folderPath = document.getElementById('odFolderPath');
+  const connectBtn = document.getElementById('odConnectBtn');
+  const disconnectBtn = document.getElementById('odDisconnectBtn');
+
+  if (connected) {
+    card.className = 'od-status-card connected';
+    icon.className = 'od-status-icon';
+    title.textContent = 'OneDrive đã kết nối' + (c.accountName ? ' — ' + c.accountName : '');
+    sub.textContent = c.accountEmail || 'Tài khoản Microsoft đã xác thực';
+    folderBadge.style.display = 'block';
+    folderPath.textContent = c.folder || '/TID_BaoGia/FilesBaoGia';
+    connectBtn.style.display = 'none';
+    disconnectBtn.style.display = 'flex';
+    document.getElementById('odStatsSection').style.display = 'block';
+  } else {
+    card.className = 'od-status-card disconnected';
+    icon.className = 'od-status-icon grey';
+    title.textContent = 'Chưa kết nối OneDrive';
+    sub.textContent = c.clientId ? 'Client ID đã cấu hình — Nhấn kết nối để đăng nhập' : 'Cấu hình Microsoft App ID để bắt đầu';
+    folderBadge.style.display = 'none';
+    connectBtn.style.display = c.clientId ? 'flex' : 'none';
+    disconnectBtn.style.display = 'none';
+    document.getElementById('odStatsSection').style.display = 'none';
+  }
+}
+
+function updateODBadge() {
+  const badge = document.getElementById('odBadge');
+  const span = document.getElementById('odStatusText');
+  if (isODConnected()) {
+    badge.className = 'od-badge od-ok';
+    span.textContent = 'OneDrive';
+  } else {
+    badge.className = 'od-badge od-pending';
+    span.textContent = 'OneDrive chưa kết nối';
+  }
+}
+
+function updateODStats() {
+  const total = allFiles.length;
+  const synced = allFiles.filter(f => f.odStatus === 'synced').length;
+  const pending = allFiles.filter(f => !f.odStatus || f.odStatus === 'pending').length;
+  document.getElementById('odStatTotal').textContent = total;
+  document.getElementById('odStatSynced').textContent = synced;
+  document.getElementById('odStatPending').textContent = pending;
+}
+
+function getODFolderPath(file) {
+  const c = getODConfig();
+  const base = (c.folder || '/TID_BaoGia/FilesBaoGia').replace(/\/+$/, '');
+  const struct = c.folderStruct || 'project';
+  if (struct === 'project') return base + '/' + sanitizePath(file.project || 'UnknownProject');
+  if (struct === 'system') return base + '/' + sanitizePath(file.project || 'UnknownProject') + '/' + sanitizePath(file.system || 'UnknownSystem');
+  if (struct === 'date') {
+    const d = new Date(file.uploadedAt || Date.now());
+    return base + '/' + d.getFullYear() + '/' + String(d.getMonth()+1).padStart(2,'0');
+  }
+  return base;
+}
+
+function sanitizePath(s) { return s.replace(/[/\\:*?"<>|]/g, '_'); }
+
+async function ensureODFolder(token, folderPath) {
+  const parts = folderPath.replace(/^\/+/, '').split('/');
+  let currentPath = '';
+  for (const part of parts) {
+    currentPath += (currentPath ? '/' : '') + part;
+    try {
+      await fetch(`https://graph.microsoft.com/v1.0/me/drive/root:/${currentPath}`, {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+    } catch(e) { /* folder might not exist, create it */ }
+    await fetch(`https://graph.microsoft.com/v1.0/me/drive/root:/${currentPath}`, {
+      method: 'PATCH',
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ folder: {}, '@microsoft.graph.conflictBehavior': 'replace' })
+    }).catch(() => {});
+  }
+}
+
+// Simulated upload (real upload requires actual File object which we don't store in localStorage)
+async function uploadFileToOD(fileRecord, token) {
+  const folderPath = getODFolderPath(fileRecord);
+  const uploadUrl = `https://graph.microsoft.com/v1.0/me/drive/root:${folderPath}/${encodeURIComponent(fileRecord.name)}:/content`;
+  // Since we only store file metadata (not the actual bytes), we create a placeholder text file
+  const content = `File: ${fileRecord.name}\nDự án: ${fileRecord.project || '—'}\nHệ thống: ${fileRecord.system || '—'}\nKích thước gốc: ${fSize(fileRecord.size)}\nNgày tải: ${fileRecord.uploadedAt ? fileRecord.uploadedAt.slice(0,10) : '—'}\n\n[Đây là file placeholder - Upload file thực tế từ giao diện Dự án]`;
+  const resp = await fetch(uploadUrl, {
+    method: 'PUT',
+    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'text/plain; charset=utf-8' },
+    body: content
+  });
+  if (!resp.ok) throw new Error('HTTP ' + resp.status);
+  const data = await resp.json();
+  return data.webUrl || null;
+}
+
+async function syncAllFilesToOD() {
+  if (!isODConnected()) {
+    showToast('Chưa kết nối OneDrive! Vào tab OneDrive để cấu hình.', 'err'); return;
+  }
+  if (!allFiles.length) { showToast('Chưa có file nào để đồng bộ!', 'info'); return; }
+  showToast('Đang đồng bộ file lên OneDrive...', 'info');
+  const t = getODToken();
+  const log = document.getElementById('odSyncLog');
+  log.style.display = 'block'; log.innerHTML = '';
+  function addLog(msg) { const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString('vi-VN') + ' — ' + msg; log.prepend(d); }
+  addLog('Bắt đầu đồng bộ ' + allFiles.length + ' file...');
+  let ok = 0, err = 0;
+  for (const f of allFiles) {
+    if (f.odStatus === 'synced') { ok++; addLog('✓ Đã đồng bộ: ' + f.name); continue; }
+    try {
+      const webUrl = await uploadFileToOD(f, t.token);
+      f.odStatus = 'synced'; f.odUrl = webUrl; f.odSyncedAt = new Date().toISOString();
+      ok++; addLog('✓ ' + f.name + (webUrl ? ' → OneDrive' : ''));
+    } catch(e) {
+      f.odStatus = 'error'; err++;
+      addLog('✗ ' + f.name + ': ' + e.message);
+    }
+  }
+  saveData(); renderFiles(); updateODStats();
+  addLog(`Hoàn thành: ${ok} thành công, ${err} lỗi`);
+  showToast(`Đồng bộ OneDrive xong: ${ok}/${allFiles.length} file`, ok > 0 ? 'ok' : 'err');
+  navigate('onedrive', document.querySelectorAll('.nav-item')[4]);
+}
+
+// Handle OAuth redirect on page load
+function handleODRedirect() {
+  const hash = window.location.hash;
+  if (!hash || !hash.includes('access_token')) return;
+  const params = new URLSearchParams(hash.slice(1));
+  const token = params.get('access_token');
+  const expiresIn = parseInt(params.get('expires_in') || '3600');
+  const state = params.get('state');
+  if (token && state && state.startsWith('od_')) {
+    saveODToken({ token, expiresAt: Date.now() + expiresIn * 1000 });
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    showToast('Kết nối OneDrive thành công!', 'ok');
+    fetchODUserInfo(token);
+    updateODBadge();
+    updateODStats();
+  }
+}
 
 // ============ NAV ============
 function navigate(page, el) {
@@ -557,17 +956,18 @@ function navigate(page, el) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-' + page).classList.add('active');
   if (el) el.classList.add('active');
-  const titles = { dashboard:'Dashboard', projects:'Dự án & Hệ thống', files:'File chào giá', users:'Quản lý người dùng', settings:'Google Sheets' };
+  const titles = { dashboard:'Dashboard', projects:'Dự án & Hệ thống', files:'File chào giá', users:'Quản lý người dùng', onedrive:'OneDrive', settings:'Google Sheets' };
   document.getElementById('topbarTitle').textContent = titles[page] || page;
   if (page === 'dashboard') renderDashboard();
   if (page === 'projects') renderProjects();
   if (page === 'files') renderFiles();
   if (page === 'users') renderUsers();
+  if (page === 'onedrive') { loadODConfig(); updateODStats(); }
   if (page === 'settings') loadGsConfig();
 }
 
 // ============ PROJECT MODAL ============
-let pendingFilesMap = {}; // sysIdx -> File[]
+let pendingFilesMap = {};
 
 function openProjectModal(id) {
   pendingFilesMap = {};
@@ -628,7 +1028,6 @@ function saveProject() {
   const contractor = document.getElementById('fContractor').value.trim();
   const owner = document.getElementById('fOwner').value.trim();
   if (!name || !contractor || !owner) { showToast('Vui lòng điền đầy đủ thông tin bắt buộc!', 'err'); return; }
-
   const rows = document.getElementById('sysRows').rows;
   const systems = [];
   for (let i = 0; i < rows.length; i++) {
@@ -639,11 +1038,11 @@ function saveProject() {
     const fids = [];
     if (pendingFilesMap[i]) {
       pendingFilesMap[i].forEach(f => {
-        const fd = { id: 'f'+Date.now()+Math.random().toString(36).slice(2,6), name:f.name, size:f.size, project:name, system:sName, uploadedAt:new Date().toISOString(), gsStatus:'pending' };
+        const fd = { id:'f'+Date.now()+Math.random().toString(36).slice(2,6), name:f.name, size:f.size, project:name, system:sName, uploadedAt:new Date().toISOString(), gsStatus:'pending', odStatus:'pending' };
         allFiles.push(fd); fids.push(fd.id);
       });
     }
-    systems.push({ id: 'sys'+Date.now()+i, name:sName, value:sVal, status:sStat, fileIds:fids });
+    systems.push({ id:'sys'+Date.now()+i, name:sName, value:sVal, status:sStat, fileIds:fids });
   }
   if (!systems.length) { showToast('Phải có ít nhất 1 hệ thống!', 'err'); return; }
 
@@ -657,21 +1056,16 @@ function saveProject() {
     systems,
     createdAt: editId ? (projects.find(x=>x.id===editId)||{}).createdAt : new Date().toISOString()
   };
-
   if (editId) {
-    // keep old file IDs
     const old = projects.find(x=>x.id===editId);
-    if (old) {
-      old.systems.forEach((os,i)=>{ if(systems[i]) systems[i].fileIds = [...(os.fileIds||[]),...(systems[i].fileIds||[])]; });
-    }
+    if (old) { old.systems.forEach((os,i)=>{ if(systems[i]) systems[i].fileIds = [...(os.fileIds||[]),...(systems[i].fileIds||[])]; }); }
     const idx = projects.findIndex(x=>x.id===editId);
     if (idx>=0) projects[idx]=proj; else projects.unshift(proj);
   } else { projects.unshift(proj); }
-
   saveData();
   closeProjModal();
   gsAutoSync(proj);
-  renderDashboard(); renderProjects(); renderFiles();
+  renderDashboard(); renderProjects(); renderFiles(); updateODStats();
   showToast('Đã lưu dự án thành công!', 'ok');
 }
 
@@ -687,8 +1081,6 @@ function renderProjects() {
   const search = (document.getElementById('searchInput')||{value:''}).value.toLowerCase();
   const fStatus = (document.getElementById('fStatus')||{value:''}).value;
   const fSystem = (document.getElementById('fSystem')||{value:''}).value;
-
-  // populate system filter
   const allSys = [...new Set(projects.flatMap(p=>(p.systems||[]).map(s=>s.name)))];
   const sel = document.getElementById('fSystem');
   if (sel) { const cur=sel.value; sel.innerHTML='<option value="">Tất cả hệ thống</option>'+allSys.map(s=>`<option ${s===cur?'selected':''}>${s}</option>`).join(''); }
@@ -707,12 +1099,11 @@ function renderProjects() {
 
   list.innerHTML = filtered.map(p => {
     const totalVal = (p.systems||[]).reduce((s,x)=>s+(x.value||0),0);
-    const sysCount = (p.systems||[]).length;
     const sc = STATUS_CFG[p.status]||'b-info';
     const sysRows = (p.systems||[]).map(s=>`
       <div class="sys-row">
-        <div><span style="font-weight:500">${esc(s.name)}</span></div>
-        <div style="font-weight:500;color:var(--accent)">${formatVND(s.value)}</div>
+        <div><span style="font-weight:600">${esc(s.name)}</span></div>
+        <div style="font-weight:600;color:var(--accent)">${formatVND(s.value)}</div>
         <div><span class="badge ${STATUS_CFG[s.status]||'b-info'}">${s.status}</span></div>
         <div style="color:var(--text3)">${s.fileIds&&s.fileIds.length?`<i class="ti ti-paperclip" style="font-size:12px;vertical-align:-1px"></i> ${s.fileIds.length} file`:'—'}</div>
         <div></div>
@@ -725,8 +1116,8 @@ function renderProjects() {
           <div class="proj-card-meta">${esc(p.contractor)} &nbsp;·&nbsp; CĐT: ${esc(p.owner)} &nbsp;·&nbsp; ${p.date||'—'}</div>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
-          <span style="font-size:12px;color:var(--text3)">${sysCount} hệ thống</span>
-          <span style="font-size:13px;font-weight:600;color:var(--accent)">${formatVND(totalVal)}</span>
+          <span style="font-size:12px;color:var(--text3)">${(p.systems||[]).length} hệ thống</span>
+          <span style="font-size:13px;font-weight:700;color:var(--accent)">${formatVND(totalVal)}</span>
           <span class="badge ${sc}">${p.status}</span>
           <button class="action-btn" onclick="event.stopPropagation();openProjectModal('${p.id}')"><i class="ti ti-edit"></i></button>
           <button class="action-btn" onclick="event.stopPropagation();deleteProject('${p.id}')"><i class="ti ti-trash"></i></button>
@@ -734,15 +1125,13 @@ function renderProjects() {
         </div>
       </div>
       <div class="proj-card-body" id="card_${p.id}" style="display:none">
-        <div class="sys-row sys-row-head">
-          <div>Hệ thống</div><div>Giá trị</div><div>Trạng thái</div><div>File</div><div></div>
-        </div>
+        <div class="sys-row sys-row-head"><div>Hệ thống</div><div>Giá trị</div><div>Trạng thái</div><div>File</div><div></div></div>
         ${sysRows}
         <div class="sys-total">
-          <span style="color:var(--text3);font-weight:400">Tổng giá trị dự án:</span>
+          <span style="color:var(--text3);font-weight:400">Tổng giá trị:</span>
           <span style="font-size:14px;color:var(--accent)">${formatVND(totalVal)}</span>
         </div>
-        ${p.note?`<div style="padding:10px 14px;font-size:12px;color:var(--text3);border-top:0.5px solid var(--border)"><i class="ti ti-notes" style="vertical-align:-2px;margin-right:4px"></i>${esc(p.note)}</div>`:''}
+        ${p.note?`<div style="padding:10px 16px;font-size:12px;color:var(--text3);border-top:1px solid var(--border)"><i class="ti ti-notes" style="vertical-align:-2px;margin-right:5px"></i>${esc(p.note)}</div>`:''}
       </div>
     </div>`;
   }).join('');
@@ -759,10 +1148,9 @@ function toggleCard(id) {
 }
 
 // ============ DASHBOARD ============
-let cStatus=null,cSystem=null,cTrend=null;
+let cStatus=null, cSystem=null, cTrend=null;
 
 function renderDashboard() {
-  const totalProj = projects.length;
   const allSystems = projects.flatMap(p=>p.systems||[]);
   const totalVal = allSystems.reduce((s,x)=>s+(x.value||0),0);
   const wonSys = allSystems.filter(s=>s.status==='Thắng thầu');
@@ -770,55 +1158,72 @@ function renderDashboard() {
   const pendingCount = projects.filter(p=>p.status==='Đang xử lý'||p.status==='Chờ phản hồi').length;
 
   document.getElementById('metricsRow').innerHTML = `
-    <div class="metric"><div class="metric-label">Tổng dự án</div><div class="metric-value">${totalProj}</div><div class="metric-sub">${pendingCount} đang xử lý</div></div>
-    <div class="metric"><div class="metric-label">Tổng giá trị</div><div class="metric-value">${fBil(totalVal)}</div><div class="metric-sub">tỷ đồng</div></div>
-    <div class="metric"><div class="metric-label">Giá trị thắng thầu</div><div class="metric-value">${fBil(wonVal)}</div><div class="metric-sub">${wonSys.length} hệ thống</div></div>
-    <div class="metric"><div class="metric-label">Tỷ lệ thắng (GT)</div><div class="metric-value">${totalVal?Math.round(wonVal/totalVal*100):0}%</div><div class="metric-sub">${allSystems.filter(s=>s.status==='Thua thầu').length} hệ thống thua</div></div>`;
+    <div class="metric">
+      <div class="metric-icon" style="background:var(--accent-bg);color:var(--accent)"><i class="ti ti-building" style="font-size:18px"></i></div>
+      <div class="metric-label">Tổng dự án</div>
+      <div class="metric-value">${projects.length}</div>
+      <div class="metric-sub">${pendingCount} đang xử lý</div>
+    </div>
+    <div class="metric">
+      <div class="metric-icon" style="background:var(--purple-bg);color:var(--purple)"><i class="ti ti-currency-dong" style="font-size:18px"></i></div>
+      <div class="metric-label">Tổng giá trị</div>
+      <div class="metric-value">${fBil(totalVal)}</div>
+      <div class="metric-sub">tỷ đồng</div>
+    </div>
+    <div class="metric">
+      <div class="metric-icon" style="background:var(--success-bg);color:var(--success)"><i class="ti ti-trophy" style="font-size:18px"></i></div>
+      <div class="metric-label">Thắng thầu</div>
+      <div class="metric-value">${fBil(wonVal)}</div>
+      <div class="metric-sub">${wonSys.length} hệ thống thắng</div>
+    </div>
+    <div class="metric">
+      <div class="metric-icon" style="background:var(--warn-bg);color:var(--warn)"><i class="ti ti-percentage" style="font-size:18px"></i></div>
+      <div class="metric-label">Tỷ lệ thắng</div>
+      <div class="metric-value">${totalVal?Math.round(wonVal/totalVal*100):0}%</div>
+      <div class="metric-sub">${allSystems.filter(s=>s.status==='Thua thầu').length} hệ thống thua</div>
+    </div>`;
 
-  // Status bar chart
   const statuses = ['Đang xử lý','Chờ phản hồi','Thắng thầu','Thua thầu'];
-  const sCols = ['#185FA5','#BA7517','#0F6E56','#A32D2D'];
+  const sCols = ['#2563EB','#C07A0A','#0A7D5A','#C0302A'];
   const sVals = statuses.map(st=>allSystems.filter(s=>s.status===st).reduce((a,s)=>a+(s.value||0),0)/1e9);
-  document.getElementById('lgStatus').innerHTML = statuses.map((s,i)=>`<span style="display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;border-radius:2px;background:${sCols[i]}"></span>${s}</span>`).join('');
+  document.getElementById('lgStatus').innerHTML = statuses.map((s,i)=>`<span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:${sCols[i]}"></span>${s}</span>`).join('');
   if (cStatus) cStatus.destroy();
   cStatus = new Chart(document.getElementById('cStatus'),{
-    type:'bar', data:{ labels:statuses, datasets:[{ data:sVals, backgroundColor:sCols, borderRadius:4, borderWidth:0 }] },
-    options:{ responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{ y:{ticks:{callback:v=>v+'B'},grid:{color:'rgba(128,128,128,0.1)'}},x:{grid:{display:false}} } }
+    type:'bar', data:{ labels:statuses, datasets:[{ data:sVals, backgroundColor:sCols, borderRadius:5, borderWidth:0 }] },
+    options:{ responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{ y:{ticks:{callback:v=>v+'B'},grid:{color:'rgba(30,40,80,0.06)'}},x:{grid:{display:false}} } }
   });
 
-  // System donut — group by system name, sum values
   const sysMap = {};
   allSystems.forEach(s=>{ sysMap[s.name]=(sysMap[s.name]||0)+(s.value||0); });
   const sysNames = Object.keys(sysMap);
   const sysVals = sysNames.map(n=>sysMap[n]/1e9);
-  document.getElementById('lgSystem').innerHTML = sysNames.map((s,i)=>`<span style="display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;border-radius:50%;background:${CHART_COLS[i%CHART_COLS.length]}"></span>${s}</span>`).join('');
+  document.getElementById('lgSystem').innerHTML = sysNames.map((s,i)=>`<span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:50%;background:${CHART_COLS[i%CHART_COLS.length]}"></span>${s}</span>`).join('');
   if (cSystem) cSystem.destroy();
   cSystem = new Chart(document.getElementById('cSystem'),{
-    type:'doughnut', data:{ labels:sysNames, datasets:[{ data:sysVals, backgroundColor:CHART_COLS.slice(0,sysNames.length), borderWidth:2, borderColor:'transparent', hoverOffset:4 }] },
-    options:{ responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'60%' }
+    type:'doughnut', data:{ labels:sysNames, datasets:[{ data:sysVals, backgroundColor:CHART_COLS.slice(0,sysNames.length), borderWidth:3, borderColor:'#FFFFFF', hoverOffset:5 }] },
+    options:{ responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'62%' }
   });
 
-  // Trend
-  const months=[]; const now=new Date();
+  const months=[];
+  const now=new Date();
   for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({label:`T${d.getMonth()+1}/${d.getFullYear().toString().slice(2)}`,y:d.getFullYear(),m:d.getMonth()});}
   const tVals = months.map(({y,m})=>projects.filter(p=>{if(!p.createdAt)return false;const d=new Date(p.createdAt);return d.getFullYear()===y&&d.getMonth()===m;}).flatMap(p=>p.systems||[]).reduce((s,x)=>s+(x.value||0),0)/1e9);
   if (cTrend) cTrend.destroy();
   cTrend = new Chart(document.getElementById('cTrend'),{
-    type:'line', data:{ labels:months.map(m=>m.label), datasets:[{ data:tVals, borderColor:'#185FA5', backgroundColor:'rgba(24,95,165,0.07)', fill:true, tension:0.4, pointRadius:4, pointBackgroundColor:'#185FA5', borderWidth:2 }] },
-    options:{ responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{ y:{ticks:{callback:v=>v+'B'},grid:{color:'rgba(128,128,128,0.1)'}},x:{grid:{display:false}} } }
+    type:'line', data:{ labels:months.map(m=>m.label), datasets:[{ data:tVals, borderColor:'#2563EB', backgroundColor:'rgba(37,99,235,0.07)', fill:true, tension:0.4, pointRadius:4, pointBackgroundColor:'#2563EB', borderWidth:2.5 }] },
+    options:{ responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{ y:{ticks:{callback:v=>v+'B'},grid:{color:'rgba(30,40,80,0.06)'}},x:{grid:{display:false}} } }
   });
 
-  // Recent table
   const tbody = document.getElementById('dashTBody');
   const recent = projects.slice(0,6);
-  if (!recent.length){ tbody.innerHTML=`<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text3)">Chưa có dự án nào</td></tr>`; return; }
+  if (!recent.length){ tbody.innerHTML=`<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--text3)">Chưa có dự án nào</td></tr>`; return; }
   tbody.innerHTML = recent.map(p=>{
-    const tv=((p.systems||[]).reduce((s,x)=>s+(x.value||0),0));
-    return `<tr onclick="navigate('projects',document.querySelector('.nav-item:nth-child(2)'));setTimeout(()=>toggleCard('card_${p.id}'),100)">
-      <td style="font-weight:500">${esc(p.name)}</td>
+    const tv=(p.systems||[]).reduce((s,x)=>s+(x.value||0),0);
+    return `<tr onclick="navigate('projects',document.querySelectorAll('.nav-item')[1]);setTimeout(()=>toggleCard('card_${p.id}'),100)" style="cursor:pointer">
+      <td style="font-weight:600">${esc(p.name)}</td>
       <td style="color:var(--text2)">${esc(p.owner)}</td>
-      <td style="text-align:center">${(p.systems||[]).length}</td>
-      <td style="font-weight:500;color:var(--accent)">${formatVND(tv)}</td>
+      <td style="text-align:center;color:var(--text2)">${(p.systems||[]).length}</td>
+      <td style="font-weight:600;color:var(--accent)">${formatVND(tv)}</td>
       <td><span class="badge ${STATUS_CFG[p.status]||'b-info'}">${p.status}</span></td>
     </tr>`;
   }).join('');
@@ -831,26 +1236,36 @@ function renderFiles() {
   const ef = document.getElementById('fileEmpty');
   if(!allFiles.length){ tbody.innerHTML=''; if(ef) ef.style.display='block'; return; }
   if(ef) ef.style.display='none';
-  tbody.innerHTML = allFiles.map(f=>`
+  tbody.innerHTML = allFiles.map(f=>{
+    const odCls = f.odStatus==='synced'?'fod-ok':f.odStatus==='error'?'fod-error':f.odStatus==='pending'?'fod-pending':'fod-none';
+    const odIcon = f.odStatus==='synced'?'ti-cloud-check':f.odStatus==='error'?'ti-cloud-off':'ti-cloud-upload';
+    const odLabel = f.odStatus==='synced'?'OneDrive':f.odStatus==='error'?'Lỗi':'Chờ upload';
+    const odLink = f.odUrl ? `<a href="${f.odUrl}" target="_blank" style="font-size:11px;color:var(--onedrive);margin-left:4px"><i class="ti ti-external-link" style="font-size:11px"></i></a>` : '';
+    return `
     <tr>
       <td><i class="ti ti-file-text" style="color:var(--accent);vertical-align:-2px;margin-right:5px"></i>${esc(f.name)}</td>
       <td style="color:var(--text2)">${esc(f.project||'—')}</td>
       <td style="color:var(--text3)">${esc(f.system||'—')}</td>
       <td style="color:var(--text3)">${fSize(f.size)}</td>
       <td style="color:var(--text3)">${f.uploadedAt?f.uploadedAt.slice(0,10):'—'}</td>
+      <td>
+        <span class="file-od-status ${odCls}">
+          <i class="ti ${odIcon}" style="font-size:11px"></i>${odLabel}
+        </span>${odLink}
+      </td>
       <td><span class="badge ${f.gsStatus==='synced'?'b-ok':f.gsStatus==='error'?'b-err':'b-warn'}">
         <i class="ti ${f.gsStatus==='synced'?'ti-cloud-check':f.gsStatus==='error'?'ti-cloud-off':'ti-cloud-upload'}" style="font-size:11px;vertical-align:-1px;margin-right:2px"></i>
-        ${f.gsStatus==='synced'?'Đã đồng bộ':f.gsStatus==='error'?'Lỗi':'Chờ upload'}
+        ${f.gsStatus==='synced'?'GSheets':f.gsStatus==='error'?'Lỗi':'Chờ'}
       </span></td>
       <td><button class="action-btn" onclick="delFile('${f.id}')"><i class="ti ti-trash"></i></button></td>
-    </tr>`).join('');
+    </tr>`}).join('');
 }
 
 function delFile(id) {
   if(!confirm('Xóa file này?')) return;
   allFiles=allFiles.filter(x=>x.id!==id);
   projects.forEach(p=>(p.systems||[]).forEach(s=>{ if(s.fileIds) s.fileIds=s.fileIds.filter(x=>x!==id); }));
-  saveData(); renderFiles();
+  saveData(); renderFiles(); updateODStats();
 }
 
 // ============ USERS ============
@@ -860,7 +1275,7 @@ function renderUsers() {
   const roleLabel = {admin:'Quản trị viên',sales:'Kinh doanh',viewer:'Xem'};
   tbody.innerHTML = users.map(u=>`
     <tr>
-      <td style="font-weight:500">${esc(u.username)}</td>
+      <td style="font-weight:600">${esc(u.username)}</td>
       <td>${esc(u.fullname||'—')}</td>
       <td>${roleLabel[u.role]||u.role}</td>
       <td><span class="badge ${u.status==='active'?'b-ok':'b-err'}">${u.status==='active'?'Hoạt động':'Vô hiệu'}</span></td>
@@ -870,7 +1285,6 @@ function renderUsers() {
       </td>
     </tr>`).join('');
 }
-
 function openUserModal(id) {
   document.getElementById('editUserId').value = id||'';
   if(id){
@@ -930,23 +1344,23 @@ function updateGsBadge(){
   const c=getGsConfig();
   const badge=document.getElementById('gsBadge');
   const span=document.getElementById('gsStatus');
-  if(c.url){ badge.className='gs-badge gs-ok'; span.textContent='GSheets đã kết nối'; }
-  else { badge.className='gs-badge gs-pending'; span.textContent='Chưa kết nối GSheets'; }
+  if(c.url){ badge.className='gs-badge gs-ok'; span.textContent='GSheets'; }
+  else { badge.className='gs-badge gs-pending'; span.textContent='GSheets'; }
 }
 
 async function testGs(){
   const c=getGsConfig();
-  if(!c.url){ document.getElementById('gsTestResult').innerHTML=`<div class="info-box" style="background:var(--danger-bg);border-color:var(--danger)"><strong style="color:var(--danger)">Chưa có URL</strong><span>Nhập Web App URL trước</span></div>`; return; }
+  if(!c.url){ document.getElementById('gsTestResult').innerHTML=`<div class="info-box" style="background:var(--danger-bg);border-color:rgba(192,48,42,.2)"><strong style="color:var(--danger)">Chưa có URL</strong><span>Nhập Web App URL trước</span></div>`; return; }
   document.getElementById('gsTestResult').innerHTML=`<div class="info-box"><strong>Đang kiểm tra kết nối...</strong><span>Gửi request đến Apps Script...</span></div>`;
   try {
     const r=await fetch(c.url+'?action=ping',{method:'GET'});
     const txt=await r.text();
     if(txt.includes('ok')||r.ok){
-      document.getElementById('gsTestResult').innerHTML=`<div class="info-box" style="background:var(--success-bg);border-color:var(--success)"><strong style="color:var(--success)">Kết nối thành công!</strong><span>Google Sheets đã sẵn sàng nhận dữ liệu.</span></div>`;
+      document.getElementById('gsTestResult').innerHTML=`<div class="info-box" style="background:var(--success-bg);border-color:rgba(10,125,90,.2)"><strong style="color:var(--success)">Kết nối thành công!</strong><span>Google Sheets đã sẵn sàng nhận dữ liệu.</span></div>`;
       updateGsBadge();
     } else { throw new Error(txt); }
   } catch(e){
-    document.getElementById('gsTestResult').innerHTML=`<div class="info-box" style="background:var(--danger-bg);border-color:var(--danger)"><strong style="color:var(--danger)">Lỗi kết nối</strong><span>${e.message||'Kiểm tra URL và quyền triển khai Apps Script.'}</span></div>`;
+    document.getElementById('gsTestResult').innerHTML=`<div class="info-box" style="background:var(--danger-bg);border-color:rgba(192,48,42,.2)"><strong style="color:var(--danger)">Lỗi kết nối</strong><span>${e.message||'Kiểm tra URL và quyền triển khai Apps Script.'}</span></div>`;
   }
 }
 
@@ -986,7 +1400,6 @@ async function gsAutoSync(proj){
 
 function copyScript(){
   const script=`// TID BaoGia — Google Apps Script
-// Dán toàn bộ vào Apps Script → Triển khai → Web App (Ai cũng truy cập)
 function doGet(e) {
   if((e.parameter||{}).action==='ping') return ContentService.createTextOutput('ok');
   return ContentService.createTextOutput(JSON.stringify(getData())).setMimeType(ContentService.MimeType.JSON);
@@ -999,13 +1412,9 @@ function doPost(e) {
   } catch(err) { return ContentService.createTextOutput('error:'+err.message); }
 }
 function getData() {
-  const ss=SpreadsheetApp.getActiveSpreadsheet();
-  const sh=ss.getSheetByName('BaoGia')||ss.insertSheet('BaoGia');
+  const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('BaoGia')||SpreadsheetApp.getActiveSpreadsheet().insertSheet('BaoGia');
   const rows=sh.getDataRange().getValues();
-  return rows.slice(1).map(r=>({
-    projectId:r[0],projectName:r[1],contractor:r[2],owner:r[3],date:r[4],
-    projectStatus:r[5],system:r[6],value:r[7],systemStatus:r[8],note:r[9]
-  }));
+  return rows.slice(1).map(r=>({projectId:r[0],projectName:r[1],contractor:r[2],owner:r[3],date:r[4],projectStatus:r[5],system:r[6],value:r[7],systemStatus:r[8],note:r[9]}));
 }
 function upsertRows(rows) {
   const ss=SpreadsheetApp.getActiveSpreadsheet();
@@ -1019,7 +1428,7 @@ function upsertRows(rows) {
     else sh.appendRow(vals);
   });
 }`;
-  navigator.clipboard.writeText(script).then(()=>showToast('Đã sao chép Apps Script vào clipboard!','ok')).catch(()=>{ const ta=document.createElement('textarea'); ta.value=script; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); showToast('Đã sao chép!','ok'); });
+  navigator.clipboard.writeText(script).then(()=>showToast('Đã sao chép Apps Script!','ok')).catch(()=>{ const ta=document.createElement('textarea'); ta.value=script; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); showToast('Đã sao chép!','ok'); });
 }
 
 // ============ EXPORT ============
@@ -1040,7 +1449,7 @@ function showToast(msg,type='ok'){
   document.getElementById('toastMsg').textContent=msg;
   t.classList.add('show');
   if(toastTimer) clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
 }
 
 // ============ UTILS ============
@@ -1082,6 +1491,7 @@ function loadSample(){
 
 // ============ INIT ============
 initUsers();
+handleODRedirect();
 const ses=getCurrentUser();
 if(ses){ bootApp(ses); }
 </script>
