@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TID BaoGia — Theo Dõi Báo Giá</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#f5f4f0;--surface:#fff;--surface2:#f0efe9;--surface3:#e8e7e0;
+  --border:rgba(0,0,0,0.09);--border-md:rgba(0,0,0,0.16);
+  --text:#1a1917;--text2:#5a5a55;--text3:#8a8a82;
+  --accent:#185FA5;--accent-bg:#e6f1fb;--accent-dark:#0c447c;
+  --success:#0F6E56;--success-bg:#e1f5ee;
+  --warn:#BA7517;--warn-bg:#faeeda;
+  --danger:#A32D2D;--danger-bg:#fcebeb;
+  --purple:#534AB7;--purple-bg:#eeedfe;
+  --r:10px;--rl:14px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#18181a;--surface:#242428;--surface2:#2e2e33;--surface3:#38383e;
+  --border:rgba(255,255,255,0.09);--border-md:rgba(255,255,255,0.16);
+  --text:#f0efeb;--text2:#b0afa8;--text3:#787872;
+  --accent:#85B7EB;--accent-bg:#042C53;--accent-dark:#B5D4F4;
+  --success:#5DCAA5;--success-bg:#04342C;
+  --warn:#EF9F27;--warn-bg:#412402;
+  --danger:#F09595;--danger-bg:#501313;
+  --purple:#AFA9EC;--purple-bg:#26215C;
+}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+
+/* ===LOGIN=== */
+#loginScreen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999}
+.login-box{background:var(--surface);border:0.5px solid var(--border-md);border-radius:var(--rl);padding:36px 32px;width:360px;max-width:94vw}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo .brand{font-size:22px;font-weight:700;color:var(--accent);letter-spacing:-0.5px}
+.login-logo .sub{font-size:12px;color:var(--text3);margin-top:4px}
+.login-box .form-row{margin-bottom:14px}
+.login-box label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px}
+.login-box input{width:100%;padding:9px 12px;border:0.5px solid var(--border-md);border-radius:var(--r);background:var(--surface2);color:var(--text);font-size:14px;outline:none;transition:border-color .15s}
+.login-box input:focus{border-color:var(--accent)}
+.login-err{background:var(--danger-bg);color:var(--danger);border-radius:var(--r);padding:8px 12px;font-size:13px;margin-bottom:14px;display:none}
+.login-btn{width:100%;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:var(--r);font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;transition:opacity .15s}
+.login-btn:hover{opacity:.9}
+.login-hint{font-size:11px;color:var(--text3);text-align:center;margin-top:14px}
+
+/* ===SHELL=== */
+#appShell{display:none}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--surface);border-right:0.5px solid var(--border);flex-shrink:0;display:flex;flex-direction:column}
+.main{flex:1;overflow-x:hidden;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:0.5px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.content{padding:24px;flex:1}
+
+/* sidebar */
+.sidebar-logo{padding:16px 20px 14px;border-bottom:0.5px solid var(--border)}
+.sidebar-logo .brand{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:-.3px}
+.sidebar-logo .sub{font-size:11px;color:var(--text3);margin-top:1px}
+.nav-section{padding:10px 0 4px}
+.nav-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;padding:0 16px 5px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 16px;cursor:pointer;color:var(--text2);font-size:13px;border-left:2px solid transparent;transition:background .12s,color .12s}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{color:var(--accent);background:var(--accent-bg);border-left-color:var(--accent);font-weight:500}
+.nav-item i{font-size:16px}
+.sidebar-footer{margin-top:auto;border-top:0.5px solid var(--border);padding:12px 16px}
+.user-chip{display:flex;align-items:center;gap:10px}
+.user-avatar{width:30px;height:30px;border-radius:50%;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent);flex-shrink:0}
+.user-name{font-size:13px;font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-role{font-size:11px;color:var(--text3)}
+
+/* topbar */
+.page-title{font-size:15px;font-weight:500}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.gs-badge{display:flex;align-items:center;gap:5px;font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500;cursor:pointer}
+.gs-ok{background:var(--success-bg);color:var(--success)}
+.gs-err{background:var(--danger-bg);color:var(--danger)}
+.gs-pending{background:var(--warn-bg);color:var(--warn)}
+
+/* btns */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r);border:0.5px solid var(--border-md);background:var(--surface);color:var(--text);cursor:pointer;font-size:13px;font-weight:500;transition:background .12s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{opacity:.9}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger)}
+.btn i{font-size:15px}
+
+/* metrics */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:22px}
+.metric{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rl);padding:15px 18px}
+.metric-label{font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.metric-value{font-size:25px;font-weight:700;color:var(--text);letter-spacing:-.5px}
+.metric-sub{font-size:12px;color:var(--text3);margin-top:3px}
+
+/* badge */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.b-ok{background:var(--success-bg);color:var(--success)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}
+.b-err{background:var(--danger-bg);color:var(--danger)}
+.b-info{background:var(--accent-bg);color:var(--accent)}
+.b-purple{background:var(--purple-bg);color:var(--purple)}
+
+/* charts */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.chart-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rl);padding:18px}
+.chart-card h3{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:12px;text-transform:uppercase;letter-spacing:.4px}
+.chart-wrap{position:relative;width:100%;height:190px}
+
+/* table */
+.table-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rl);overflow:hidden}
+.table-header{padding:12px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:0.5px solid var(--border);flex-wrap:wrap;gap:8px}
+.table-header h3{font-size:14px;font-weight:500}
+.search-wrap{position:relative}
+.search-wrap i{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px}
+.s-input{padding:6px 10px 6px 30px;border:0.5px solid var(--border-md);border-radius:var(--r);background:var(--surface2);color:var(--text);font-size:12px;width:190px;outline:none}
+.s-input:focus{border-color:var(--accent)}
+table{width:100%;border-collapse:collapse}
+thead th{padding:9px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;border-bottom:0.5px solid var(--border);background:var(--surface2);white-space:nowrap}
+tbody tr{border-bottom:0.5px solid var(--border);transition:background .1s}
+tbody tr:hover{background:var(--surface2)}
+tbody tr:last-child{border-bottom:none}
+td{padding:10px 14px;font-size:13px;vertical-align:middle}
+.action-btn{background:none;border:none;cursor:pointer;color:var(--text3);padding:3px 5px;border-radius:6px;font-size:15px;transition:background .1s,color .1s}
+.action-btn:hover{background:var(--surface2);color:var(--text)}
+.empty-state{text-align:center;padding:44px 20px;color:var(--text3)}
+.empty-state i{font-size:36px;display:block;margin-bottom:10px}
+
+/* modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:500}
+.modal{background:var(--surface);border-radius:var(--rl);border:0.5px solid var(--border-md);width:620px;max-width:96vw;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column}
+.modal-head{padding:16px 20px 12px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-head h2{font-size:15px;font-weight:600}
+.modal-body{padding:20px;flex:1;overflow-y:auto}
+.modal-foot{padding:12px 20px;border-top:0.5px solid var(--border);display:flex;justify-content:flex-end;gap:10px;flex-shrink:0}
+.form-row{margin-bottom:14px}
+.form-row label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:4px}
+.form-row input,.form-row select,.form-row textarea{width:100%;padding:8px 11px;border:0.5px solid var(--border-md);border-radius:var(--r);background:var(--surface2);color:var(--text);font-size:13px;outline:none;transition:border-color .15s}
+.form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--accent)}
+.form-row textarea{resize:vertical;min-height:60px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* system rows in modal */
+.sys-table{width:100%;border-collapse:collapse;margin-top:6px}
+.sys-table th{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;padding:6px 8px;border-bottom:0.5px solid var(--border);text-align:left}
+.sys-table td{padding:5px 4px;vertical-align:middle}
+.sys-table input,.sys-table select{padding:6px 8px;font-size:12px;border:0.5px solid var(--border-md);border-radius:8px;background:var(--surface2);color:var(--text);outline:none;width:100%}
+.sys-table input:focus,.sys-table select:focus{border-color:var(--accent)}
+.add-sys-btn{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px dashed var(--border-md);border-radius:var(--r);background:none;color:var(--text3);cursor:pointer;font-size:12px;margin-top:8px;width:100%;justify-content:center;transition:border-color .15s,color .15s}
+.add-sys-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* upload */
+.upload-zone{border:1.5px dashed var(--border-md);border-radius:var(--r);padding:18px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:var(--accent-bg)}
+.upload-zone i{font-size:26px;color:var(--text3);display:block;margin-bottom:6px}
+.upload-zone p{font-size:12px;color:var(--text3)}
+.upload-zone strong{color:var(--accent)}
+.file-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.file-item{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--surface2);border-radius:var(--r);font-size:12px}
+.file-item i{color:var(--accent);font-size:15px}
+.file-item .fname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-item .fsize{color:var(--text3);flex-shrink:0}
+
+/* project card in list */
+.proj-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rl);margin-bottom:14px;overflow:hidden;transition:box-shadow .15s}
+.proj-card:hover{border-color:var(--border-md)}
+.proj-card-head{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:12px}
+.proj-card-title{font-weight:600;font-size:14px}
+.proj-card-meta{font-size:12px;color:var(--text3);margin-top:2px}
+.proj-card-body{border-top:0.5px solid var(--border);padding:0}
+.sys-row{display:grid;grid-template-columns:2fr 1.5fr 1fr 1fr auto;gap:0;border-bottom:0.5px solid var(--border);align-items:center}
+.sys-row:last-child{border-bottom:none}
+.sys-row>div{padding:9px 14px;font-size:12px}
+.sys-row-head{background:var(--surface2)}
+.sys-row-head>div{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;padding:7px 14px}
+.sys-total{border-top:0.5px solid var(--border);padding:9px 14px;display:flex;justify-content:flex-end;gap:6px;align-items:center;background:var(--surface2);font-size:12px;font-weight:600;color:var(--text)}
+
+/* gs config */
+.info-box{background:var(--accent-bg);border:0.5px solid rgba(24,95,165,.2);border-radius:var(--r);padding:14px;margin-bottom:16px;font-size:13px}
+.info-box strong{display:block;color:var(--text);margin-bottom:3px;font-weight:600}
+.info-box span{color:var(--text2);font-size:12px}
+.step-list{counter-reset:step;list-style:none;padding:0}
+.step-list li{counter-increment:step;padding:8px 0 8px 36px;position:relative;font-size:13px;color:var(--text2);border-bottom:0.5px solid var(--border)}
+.step-list li:last-child{border-bottom:none}
+.step-list li::before{content:counter(step);position:absolute;left:0;top:8px;width:22px;height:22px;background:var(--accent-bg);color:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.sync-log{font-size:12px;color:var(--text3);margin-top:10px;max-height:120px;overflow-y:auto;background:var(--surface2);border-radius:var(--r);padding:8px 12px}
+.sync-log div{padding:2px 0;border-bottom:0.5px solid var(--border)}
+.sync-log div:last-child{border:none}
+
+/* filter bar */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filter-bar select{padding:6px 10px;border:0.5px solid var(--border-md);border-radius:var(--r);background:var(--surface);color:var(--text);font-size:12px;cursor:pointer;outline:none}
+
+/* tabs */
+.tabs{display:flex;gap:0;margin-bottom:18px;border-bottom:0.5px solid var(--border)}
+.tab{padding:8px 16px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .12s}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab:hover:not(.active){color:var(--text)}
+
+/* page */
+.page{display:none}.page.active{display:block}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-md);border-radius:4px}
+
+/* toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:0.5px solid var(--border-md);border-radius:var(--r);padding:12px 18px;font-size:13px;display:flex;align-items:center;gap:10px;z-index:9000;box-shadow:0 4px 20px rgba(0,0,0,.12);transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.t-ok i{color:var(--success)}.toast.t-err i{color:var(--danger)}.toast.t-info i{color:var(--accent)}
+
+@media(max-width:680px){
+  .sidebar{display:none}
+  .charts-row{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid3{grid-template-columns:1fr 1fr}
+  .sys-row{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ===LOGIN=== -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="brand">TID BaoGia</div>
+      <div class="sub">Hệ thống theo dõi báo giá dự án</div>
+    </div>
+    <div class="login-err" id="loginErr"><i class="ti ti-alert-circle" style="font-size:15px;vertical-align:-2px;margin-right:6px"></i><span id="loginErrMsg"></span></div>
+    <div class="form-row"><label>Tên đăng nhập</label><input type="text" id="loginUser" placeholder="Nhập username" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="form-row"><label>Mật khẩu</label><input type="password" id="loginPass" placeholder="Nhập mật khẩu" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="login-btn" onclick="doLogin()">Đăng nhập</button>
+    <div class="login-hint">Tài khoản mặc định: <b>admin</b> / <b>tid2025</b></div>
+  </div>
+</div>
+
+<!-- ===APP=== -->
+<div id="appShell">
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand">TID BaoGia</div>
+      <div class="sub">Theo dõi báo giá dự án</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Tổng quan</div>
+      <div class="nav-item active" onclick="navigate('dashboard',this)"><i class="ti ti-layout-dashboard"></i>Dashboard</div>
+      <div class="nav-item" onclick="navigate('projects',this)"><i class="ti ti-building"></i>Dự án & Hệ thống</div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Quản lý</div>
+      <div class="nav-item" onclick="navigate('files',this)"><i class="ti ti-folder-open"></i>File chào giá</div>
+      <div class="nav-item" onclick="navigate('users',this)" id="navUsers"><i class="ti ti-users"></i>Quản lý người dùng</div>
+      <div class="nav-item" onclick="navigate('settings',this)"><i class="ti ti-table"></i>Google Sheets</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="userAvatar">A</div>
+        <div style="flex:1;min-width:0">
+          <div class="user-name" id="sidebarUsername">Admin</div>
+          <div class="user-role" id="sidebarRole">Quản trị viên</div>
+        </div>
+        <button class="action-btn" title="Đăng xuất" onclick="doLogout()"><i class="ti ti-logout"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="page-title" id="topbarTitle">Dashboard</span>
+      <div class="topbar-right">
+        <div class="gs-badge gs-pending" id="gsBadge" onclick="navigate('settings',document.querySelector('.nav-item:nth-child(4)'))">
+          <i class="ti ti-table" style="font-size:13px"></i><span id="gsStatus">Chưa kết nối GSheets</span>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openProjectModal()"><i class="ti ti-plus"></i>Thêm dự án</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="metrics" id="metricsRow"></div>
+        <div class="charts-row">
+          <div class="chart-card">
+            <h3>Giá trị theo trạng thái (tỷ đồng)</h3>
+            <div id="lgStatus" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:11px;color:var(--text3)"></div>
+            <div class="chart-wrap"><canvas id="cStatus" role="img" aria-label="Biểu đồ cột giá trị theo trạng thái">Giá trị theo trạng thái.</canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Phân bổ theo hệ thống</h3>
+            <div id="lgSystem" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:11px;color:var(--text3)"></div>
+            <div class="chart-wrap"><canvas id="cSystem" role="img" aria-label="Biểu đồ tròn theo hệ thống">Phân bổ hệ thống.</canvas></div>
+          </div>
+        </div>
+        <div class="chart-card" style="margin-bottom:20px">
+          <h3>Giá trị báo giá theo tháng (tỷ đồng)</h3>
+          <div class="chart-wrap" style="height:170px"><canvas id="cTrend" role="img" aria-label="Xu hướng theo tháng">Xu hướng tháng.</canvas></div>
+        </div>
+        <div class="table-card">
+          <div class="table-header"><h3>Dự án gần nhất</h3></div>
+          <table><thead><tr><th>Dự án</th><th>Chủ đầu tư</th><th>Số hệ thống</th><th>Tổng giá trị</th><th>Trạng thái chính</th></tr></thead>
+          <tbody id="dashTBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- PROJECTS -->
+      <div class="page" id="page-projects">
+        <div class="filter-bar">
+          <div class="search-wrap"><i class="ti ti-search"></i><input class="s-input" type="text" id="searchInput" placeholder="Tìm dự án, CĐT, nhà thầu..." oninput="renderProjects()"></div>
+          <select id="fStatus" onchange="renderProjects()">
+            <option value="">Tất cả trạng thái</option>
+            <option>Đang xử lý</option><option>Chờ phản hồi</option><option>Thắng thầu</option><option>Thua thầu</option>
+          </select>
+          <select id="fSystem" onchange="renderProjects()"><option value="">Tất cả hệ thống</option></select>
+          <button class="btn btn-sm" onclick="exportCSV()"><i class="ti ti-download"></i>Xuất CSV</button>
+        </div>
+        <div id="projectList"></div>
+        <div id="projEmpty" class="empty-state" style="display:none"><i class="ti ti-building-off"></i><div>Không có dự án nào</div></div>
+      </div>
+
+      <!-- FILES -->
+      <div class="page" id="page-files">
+        <div class="table-card">
+          <div class="table-header"><h3>File chào giá đã tải lên (<span id="fileCnt">0</span>)</h3></div>
+          <table><thead><tr><th>Tên file</th><th>Dự án</th><th>Hệ thống</th><th>Kích thước</th><th>Ngày tải</th><th>GSheets</th><th></th></tr></thead>
+          <tbody id="fileTBody"></tbody></table>
+          <div id="fileEmpty" class="empty-state" style="display:none"><i class="ti ti-file-off"></i><div>Chưa có file nào</div></div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="page" id="page-users">
+        <div class="table-card" style="max-width:600px">
+          <div class="table-header">
+            <h3>Người dùng</h3>
+            <button class="btn btn-primary btn-sm" onclick="openUserModal()"><i class="ti ti-plus"></i>Thêm</button>
+          </div>
+          <table><thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead>
+          <tbody id="userTBody"></tbody></table>
+        </div>
+      </div>
+
+      <!-- SETTINGS (Google Sheets) -->
+      <div class="page" id="page-settings">
+        <div style="max-width:580px">
+          <div class="info-box" style="margin-bottom:20px">
+            <strong><i class="ti ti-table" style="vertical-align:-2px;margin-right:6px;color:var(--accent)"></i>Kết nối Google Sheets</strong>
+            <span>Tất cả dữ liệu dự án sẽ được đọc/ghi tự động lên Google Sheets thông qua Apps Script Web App URL.</span>
+          </div>
+          <div class="table-card" style="padding:20px;margin-bottom:16px">
+            <h3 style="font-size:13px;font-weight:600;margin-bottom:14px">Hướng dẫn cài đặt</h3>
+            <ol class="step-list">
+              <li>Tạo Google Sheet mới, đặt tên sheet là <b>BaoGia</b> và sheet thứ 2 là <b>Users</b></li>
+              <li>Vào <b>Tiện ích mở rộng → Apps Script</b>, dán đoạn script bên dưới vào</li>
+              <li>Chọn <b>Triển khai → Triển khai mới → Web App</b>, cấp quyền <i>Ai cũng có thể truy cập</i></li>
+              <li>Sao chép <b>Web App URL</b> và dán vào ô bên dưới</li>
+              <li>Nhấn <b>Kiểm tra kết nối</b> rồi <b>Lưu cấu hình</b></li>
+            </ol>
+            <div style="margin-top:14px">
+              <button class="btn btn-sm" onclick="copyScript()"><i class="ti ti-copy"></i>Sao chép Apps Script</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Web App URL (Google Apps Script)</label>
+            <input type="url" id="gsUrl" placeholder="https://script.google.com/macros/s/xxxx/exec">
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="saveGsConfig()"><i class="ti ti-device-floppy"></i>Lưu cấu hình</button>
+            <button class="btn" onclick="testGs()"><i class="ti ti-plug"></i>Kiểm tra kết nối</button>
+            <button class="btn" onclick="syncAllToGs()"><i class="ti ti-refresh"></i>Đồng bộ toàn bộ lên Sheets</button>
+          </div>
+          <div id="gsTestResult" style="margin-top:12px"></div>
+          <div class="sync-log" id="syncLog" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><i class="ti ti-check" id="toastIcon"></i><span id="toastMsg"></span></div>
+
+<!-- PROJECT MODAL -->
+<div class="modal-backdrop" id="projModal" style="display:none">
+<div class="modal">
+  <div class="modal-head">
+    <h2 id="projModalTitle">Thêm dự án mới</h2>
+    <button class="action-btn" onclick="closeProjModal()"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="modal-body">
+    <input type="hidden" id="editProjId">
+    <div class="form-grid">
+      <div class="form-row" style="grid-column:1/-1">
+        <label>Tên dự án <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="fProjName" placeholder="Ví dụ: Tòa nhà văn phòng ABC Tower">
+      </div>
+      <div class="form-row">
+        <label>Nhà thầu <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="fContractor" placeholder="Tên công ty nhà thầu">
+      </div>
+      <div class="form-row">
+        <label>Chủ đầu tư <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="fOwner" placeholder="Tên chủ đầu tư">
+      </div>
+      <div class="form-row">
+        <label>Ngày tạo báo giá</label>
+        <input type="date" id="fProjDate">
+      </div>
+      <div class="form-row">
+        <label>Trạng thái tổng</label>
+        <select id="fProjStatus">
+          <option>Đang xử lý</option><option>Chờ phản hồi</option><option>Thắng thầu</option><option>Thua thầu</option>
+        </select>
+      </div>
+      <div class="form-row" style="grid-column:1/-1">
+        <label>Ghi chú</label>
+        <textarea id="fProjNote" placeholder="Ghi chú thêm về dự án..."></textarea>
+      </div>
+    </div>
+
+    <!-- SYSTEMS -->
+    <div style="margin-top:4px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <label style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px">Hệ thống & Báo giá</label>
+        <span style="font-size:11px;color:var(--text3)">Thêm từng hệ thống với giá trị riêng</span>
+      </div>
+      <table class="sys-table">
+        <thead><tr>
+          <th style="width:30%">Hệ thống</th>
+          <th style="width:25%">Giá trị (VNĐ)</th>
+          <th style="width:22%">Trạng thái</th>
+          <th style="width:15%">File</th>
+          <th style="width:8%"></th>
+        </tr></thead>
+        <tbody id="sysRows"></tbody>
+      </table>
+      <button class="add-sys-btn" onclick="addSysRow()"><i class="ti ti-plus" style="font-size:14px"></i>Thêm hệ thống</button>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn" onclick="closeProjModal()">Hủy</button>
+    <button class="btn btn-primary" onclick="saveProject()"><i class="ti ti-device-floppy"></i>Lưu dự án</button>
+  </div>
+</div>
+</div>
+
+<!-- USER MODAL -->
+<div class="modal-backdrop" id="userModal" style="display:none">
+<div class="modal" style="width:420px">
+  <div class="modal-head"><h2 id="userModalTitle">Thêm người dùng</h2><button class="action-btn" onclick="closeUserModal()"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="editUserId">
+    <div class="form-row"><label>Tên đăng nhập <span style="color:var(--danger)">*</span></label><input type="text" id="fUsername" placeholder="username"></div>
+    <div class="form-row"><label>Họ tên</label><input type="text" id="fFullname" placeholder="Nguyễn Văn A"></div>
+    <div class="form-row"><label>Mật khẩu <span style="color:var(--danger)">*</span></label><input type="password" id="fPassword" placeholder="Tối thiểu 6 ký tự"></div>
+    <div class="form-row"><label>Vai trò</label>
+      <select id="fRole"><option value="admin">Quản trị viên</option><option value="sales">Kinh doanh</option><option value="viewer">Xem</option></select>
+    </div>
+    <div class="form-row"><label>Trạng thái</label>
+      <select id="fUserStatus"><option value="active">Hoạt động</option><option value="inactive">Vô hiệu</option></select>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn" onclick="closeUserModal()">Hủy</button>
+    <button class="btn btn-primary" onclick="saveUser()"><i class="ti ti-device-floppy"></i>Lưu</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ============ AUTH ============
+const USERS_KEY = 'tid_users';
+const SESSION_KEY = 'tid_session';
+
+function getUsers() { return JSON.parse(localStorage.getItem(USERS_KEY) || '[]'); }
+function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+
+function initUsers() {
+  if (!getUsers().length) {
+    saveUsers([
+      { id:'u1', username:'admin', password:'tid2025', fullname:'Quản trị viên', role:'admin', status:'active' },
+      { id:'u2', username:'sales', password:'tid2025', fullname:'Nhân viên Kinh doanh', role:'sales', status:'active' }
+    ]);
+  }
+}
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const users = getUsers();
+  const found = users.find(x => x.username === u && x.password === p && x.status === 'active');
+  if (!found) {
+    document.getElementById('loginErr').style.display = 'block';
+    document.getElementById('loginErrMsg').textContent = 'Tên đăng nhập hoặc mật khẩu không đúng.';
+    return;
+  }
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ id: found.id, username: found.username, fullname: found.fullname, role: found.role }));
+  bootApp(found);
+}
+
+function doLogout() {
+  localStorage.removeItem(SESSION_KEY);
+  location.reload();
+}
+
+function getCurrentUser() { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }
+
+function bootApp(user) {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'block';
+  document.getElementById('userAvatar').textContent = (user.fullname || user.username).charAt(0).toUpperCase();
+  document.getElementById('sidebarUsername').textContent = user.fullname || user.username;
+  document.getElementById('sidebarRole').textContent = user.role === 'admin' ? 'Quản trị viên' : user.role === 'sales' ? 'Kinh doanh' : 'Xem';
+  if (user.role !== 'admin') document.getElementById('navUsers').style.display = 'none';
+  loadSample(); renderDashboard(); updateGsBadge();
+}
+
+// ============ DATA ============
+const PROJ_KEY = 'tid_projects';
+const FILES_KEY = 'tid_files';
+const GS_KEY = 'tid_gs_config';
+
+let projects = [];
+let allFiles = [];
+
+function loadData() {
+  projects = JSON.parse(localStorage.getItem(PROJ_KEY) || '[]');
+  allFiles = JSON.parse(localStorage.getItem(FILES_KEY) || '[]');
+}
+function saveData() {
+  localStorage.setItem(PROJ_KEY, JSON.stringify(projects));
+  localStorage.setItem(FILES_KEY, JSON.stringify(allFiles));
+}
+
+/* Project shape:
+{
+  id, name, contractor, owner, date, status, note, createdAt,
+  systems: [{ id, name, value, status, fileIds:[] }]
+}
+*/
+
+const STATUS_CFG = {
+  'Đang xử lý': 'b-info',
+  'Chờ phản hồi': 'b-warn',
+  'Thắng thầu': 'b-ok',
+  'Thua thầu': 'b-err',
+};
+const CHART_COLS = ['#185FA5','#0F6E56','#BA7517','#A32D2D','#534AB7','#D85A30','#1D9E75','#3C3489'];
+const SYSTEMS_LIST = ['PCCC','Điện','Điều hòa không khí (HVAC)','Cấp thoát nước','Camera & An ninh','Mạng & IT','Thang máy','BMS/EMS','Phòng sạch','Khác'];
+
+// ============ NAV ============
+function navigate(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = { dashboard:'Dashboard', projects:'Dự án & Hệ thống', files:'File chào giá', users:'Quản lý người dùng', settings:'Google Sheets' };
+  document.getElementById('topbarTitle').textContent = titles[page] || page;
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'projects') renderProjects();
+  if (page === 'files') renderFiles();
+  if (page === 'users') renderUsers();
+  if (page === 'settings') loadGsConfig();
+}
+
+// ============ PROJECT MODAL ============
+let pendingFilesMap = {}; // sysIdx -> File[]
+
+function openProjectModal(id) {
+  pendingFilesMap = {};
+  document.getElementById('editProjId').value = id || '';
+  const tbody = document.getElementById('sysRows');
+  tbody.innerHTML = '';
+  if (id) {
+    const p = projects.find(x => x.id === id); if (!p) return;
+    document.getElementById('projModalTitle').textContent = 'Chỉnh sửa dự án';
+    document.getElementById('fProjName').value = p.name;
+    document.getElementById('fContractor').value = p.contractor;
+    document.getElementById('fOwner').value = p.owner;
+    document.getElementById('fProjDate').value = p.date || '';
+    document.getElementById('fProjStatus').value = p.status;
+    document.getElementById('fProjNote').value = p.note || '';
+    (p.systems || []).forEach((s, i) => addSysRow(s, i));
+  } else {
+    document.getElementById('projModalTitle').textContent = 'Thêm dự án mới';
+    ['fProjName','fContractor','fOwner','fProjNote'].forEach(f => document.getElementById(f).value = '');
+    document.getElementById('fProjStatus').value = 'Đang xử lý';
+    document.getElementById('fProjDate').value = new Date().toISOString().slice(0,10);
+    addSysRow();
+  }
+  document.getElementById('projModal').style.display = 'flex';
+}
+function closeProjModal() { document.getElementById('projModal').style.display = 'none'; }
+
+function addSysRow(data, idx) {
+  const tbody = document.getElementById('sysRows');
+  const rowIdx = tbody.rows.length;
+  const sysOpts = SYSTEMS_LIST.map(s => `<option ${data && data.name === s ? 'selected' : ''}>${s}</option>`).join('');
+  const statOpts = ['Đang xử lý','Chờ phản hồi','Thắng thầu','Thua thầu'].map(s => `<option ${data && data.status === s ? 'selected' : ''}>${s}</option>`).join('');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><select class="sys-sel">${sysOpts}</select></td>
+    <td><input type="text" class="sys-val" placeholder="0" value="${data ? data.value : ''}"></td>
+    <td><select class="sys-stat">${statOpts}</select></td>
+    <td>
+      <div style="font-size:11px;color:var(--text3)" id="fileCount_${rowIdx}">0 file</div>
+      <input type="file" id="sysFile_${rowIdx}" multiple accept=".pdf,.xlsx,.xls,.docx,.doc" style="display:none" onchange="handleSysFiles(${rowIdx},this.files)">
+      <button type="button" class="btn btn-sm" style="padding:3px 7px;font-size:11px;margin-top:3px" onclick="document.getElementById('sysFile_${rowIdx}').click()"><i class="ti ti-upload" style="font-size:12px"></i></button>
+    </td>
+    <td><button type="button" class="action-btn" onclick="this.closest('tr').remove()"><i class="ti ti-trash"></i></button></td>`;
+  if (data && data.fileIds && data.fileIds.length) {
+    tr.querySelector('#fileCount_'+rowIdx).textContent = data.fileIds.length + ' file';
+  }
+  tbody.appendChild(tr);
+}
+
+function handleSysFiles(idx, files) {
+  pendingFilesMap[idx] = [...(pendingFilesMap[idx]||[]), ...files];
+  const el = document.getElementById('fileCount_'+idx);
+  if (el) el.textContent = (pendingFilesMap[idx]||[]).length + ' file';
+}
+
+function saveProject() {
+  const name = document.getElementById('fProjName').value.trim();
+  const contractor = document.getElementById('fContractor').value.trim();
+  const owner = document.getElementById('fOwner').value.trim();
+  if (!name || !contractor || !owner) { showToast('Vui lòng điền đầy đủ thông tin bắt buộc!', 'err'); return; }
+
+  const rows = document.getElementById('sysRows').rows;
+  const systems = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const sName = r.querySelector('.sys-sel').value;
+    const sVal = parseInt(r.querySelector('.sys-val').value.replace(/[^\d]/g,'')) || 0;
+    const sStat = r.querySelector('.sys-stat').value;
+    const fids = [];
+    if (pendingFilesMap[i]) {
+      pendingFilesMap[i].forEach(f => {
+        const fd = { id: 'f'+Date.now()+Math.random().toString(36).slice(2,6), name:f.name, size:f.size, project:name, system:sName, uploadedAt:new Date().toISOString(), gsStatus:'pending' };
+        allFiles.push(fd); fids.push(fd.id);
+      });
+    }
+    systems.push({ id: 'sys'+Date.now()+i, name:sName, value:sVal, status:sStat, fileIds:fids });
+  }
+  if (!systems.length) { showToast('Phải có ít nhất 1 hệ thống!', 'err'); return; }
+
+  const editId = document.getElementById('editProjId').value;
+  const proj = {
+    id: editId || 'p'+Date.now(),
+    name, contractor, owner,
+    date: document.getElementById('fProjDate').value,
+    status: document.getElementById('fProjStatus').value,
+    note: document.getElementById('fProjNote').value.trim(),
+    systems,
+    createdAt: editId ? (projects.find(x=>x.id===editId)||{}).createdAt : new Date().toISOString()
+  };
+
+  if (editId) {
+    // keep old file IDs
+    const old = projects.find(x=>x.id===editId);
+    if (old) {
+      old.systems.forEach((os,i)=>{ if(systems[i]) systems[i].fileIds = [...(os.fileIds||[]),...(systems[i].fileIds||[])]; });
+    }
+    const idx = projects.findIndex(x=>x.id===editId);
+    if (idx>=0) projects[idx]=proj; else projects.unshift(proj);
+  } else { projects.unshift(proj); }
+
+  saveData();
+  closeProjModal();
+  gsAutoSync(proj);
+  renderDashboard(); renderProjects(); renderFiles();
+  showToast('Đã lưu dự án thành công!', 'ok');
+}
+
+function deleteProject(id) {
+  if (!confirm('Xóa dự án này?')) return;
+  projects = projects.filter(x=>x.id!==id);
+  saveData(); renderProjects(); renderDashboard();
+  showToast('Đã xóa dự án', 'info');
+}
+
+// ============ RENDER PROJECTS ============
+function renderProjects() {
+  const search = (document.getElementById('searchInput')||{value:''}).value.toLowerCase();
+  const fStatus = (document.getElementById('fStatus')||{value:''}).value;
+  const fSystem = (document.getElementById('fSystem')||{value:''}).value;
+
+  // populate system filter
+  const allSys = [...new Set(projects.flatMap(p=>(p.systems||[]).map(s=>s.name)))];
+  const sel = document.getElementById('fSystem');
+  if (sel) { const cur=sel.value; sel.innerHTML='<option value="">Tất cả hệ thống</option>'+allSys.map(s=>`<option ${s===cur?'selected':''}>${s}</option>`).join(''); }
+
+  let filtered = projects.filter(p => {
+    if (search && !p.name.toLowerCase().includes(search) && !p.contractor.toLowerCase().includes(search) && !p.owner.toLowerCase().includes(search)) return false;
+    if (fStatus && p.status !== fStatus) return false;
+    if (fSystem && !(p.systems||[]).find(s=>s.name===fSystem)) return false;
+    return true;
+  });
+
+  const list = document.getElementById('projectList');
+  const empty = document.getElementById('projEmpty');
+  if (!filtered.length) { list.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display = 'none';
+
+  list.innerHTML = filtered.map(p => {
+    const totalVal = (p.systems||[]).reduce((s,x)=>s+(x.value||0),0);
+    const sysCount = (p.systems||[]).length;
+    const sc = STATUS_CFG[p.status]||'b-info';
+    const sysRows = (p.systems||[]).map(s=>`
+      <div class="sys-row">
+        <div><span style="font-weight:500">${esc(s.name)}</span></div>
+        <div style="font-weight:500;color:var(--accent)">${formatVND(s.value)}</div>
+        <div><span class="badge ${STATUS_CFG[s.status]||'b-info'}">${s.status}</span></div>
+        <div style="color:var(--text3)">${s.fileIds&&s.fileIds.length?`<i class="ti ti-paperclip" style="font-size:12px;vertical-align:-1px"></i> ${s.fileIds.length} file`:'—'}</div>
+        <div></div>
+      </div>`).join('');
+    return `
+    <div class="proj-card">
+      <div class="proj-card-head" onclick="toggleCard('card_${p.id}')">
+        <div style="flex:1;min-width:0">
+          <div class="proj-card-title">${esc(p.name)}</div>
+          <div class="proj-card-meta">${esc(p.contractor)} &nbsp;·&nbsp; CĐT: ${esc(p.owner)} &nbsp;·&nbsp; ${p.date||'—'}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+          <span style="font-size:12px;color:var(--text3)">${sysCount} hệ thống</span>
+          <span style="font-size:13px;font-weight:600;color:var(--accent)">${formatVND(totalVal)}</span>
+          <span class="badge ${sc}">${p.status}</span>
+          <button class="action-btn" onclick="event.stopPropagation();openProjectModal('${p.id}')"><i class="ti ti-edit"></i></button>
+          <button class="action-btn" onclick="event.stopPropagation();deleteProject('${p.id}')"><i class="ti ti-trash"></i></button>
+          <i class="ti ti-chevron-down" style="font-size:14px;color:var(--text3);transition:transform .2s" id="chevron_${p.id}"></i>
+        </div>
+      </div>
+      <div class="proj-card-body" id="card_${p.id}" style="display:none">
+        <div class="sys-row sys-row-head">
+          <div>Hệ thống</div><div>Giá trị</div><div>Trạng thái</div><div>File</div><div></div>
+        </div>
+        ${sysRows}
+        <div class="sys-total">
+          <span style="color:var(--text3);font-weight:400">Tổng giá trị dự án:</span>
+          <span style="font-size:14px;color:var(--accent)">${formatVND(totalVal)}</span>
+        </div>
+        ${p.note?`<div style="padding:10px 14px;font-size:12px;color:var(--text3);border-top:0.5px solid var(--border)"><i class="ti ti-notes" style="vertical-align:-2px;margin-right:4px"></i>${esc(p.note)}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCard(id) {
+  const el = document.getElementById(id);
+  const projId = id.replace('card_','');
+  const ch = document.getElementById('chevron_'+projId);
+  if (!el) return;
+  const open = el.style.display !== 'none';
+  el.style.display = open ? 'none' : 'block';
+  if (ch) ch.style.transform = open ? '' : 'rotate(180deg)';
+}
+
+// ============ DASHBOARD ============
+let cStatus=null,cSystem=null,cTrend=null;
+
+function renderDashboard() {
+  const totalProj = projects.length;
+  const allSystems = projects.flatMap(p=>p.systems||[]);
+  const totalVal = allSystems.reduce((s,x)=>s+(x.value||0),0);
+  const wonSys = allSystems.filter(s=>s.status==='Thắng thầu');
+  const wonVal = wonSys.reduce((s,x)=>s+(x.value||0),0);
+  const pendingCount = projects.filter(p=>p.status==='Đang xử lý'||p.status==='Chờ phản hồi').length;
+
+  document.getElementById('metricsRow').innerHTML = `
+    <div class="metric"><div class="metric-label">Tổng dự án</div><div class="metric-value">${totalProj}</div><div class="metric-sub">${pendingCount} đang xử lý</div></div>
+    <div class="metric"><div class="metric-label">Tổng giá trị</div><div class="metric-value">${fBil(totalVal)}</div><div class="metric-sub">tỷ đồng</div></div>
+    <div class="metric"><div class="metric-label">Giá trị thắng thầu</div><div class="metric-value">${fBil(wonVal)}</div><div class="metric-sub">${wonSys.length} hệ thống</div></div>
+    <div class="metric"><div class="metric-label">Tỷ lệ thắng (GT)</div><div class="metric-value">${totalVal?Math.round(wonVal/totalVal*100):0}%</div><div class="metric-sub">${allSystems.filter(s=>s.status==='Thua thầu').length} hệ thống thua</div></div>`;
+
+  // Status bar chart
+  const statuses = ['Đang xử lý','Chờ phản hồi','Thắng thầu','Thua thầu'];
+  const sCols = ['#185FA5','#BA7517','#0F6E56','#A32D2D'];
+  const sVals = statuses.map(st=>allSystems.filter(s=>s.status===st).reduce((a,s)=>a+(s.value||0),0)/1e9);
+  document.getElementById('lgStatus').innerHTML = statuses.map((s,i)=>`<span style="display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;border-radius:2px;background:${sCols[i]}"></span>${s}</span>`).join('');
+  if (cStatus) cStatus.destroy();
+  cStatus = new Chart(document.getElementById('cStatus'),{
+    type:'bar', data:{ labels:statuses, datasets:[{ data:sVals, backgroundColor:sCols, borderRadius:4, borderWidth:0 }] },
+    options:{ responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{ y:{ticks:{callback:v=>v+'B'},grid:{color:'rgba(128,128,128,0.1)'}},x:{grid:{display:false}} } }
+  });
+
+  // System donut — group by system name, sum values
+  const sysMap = {};
+  allSystems.forEach(s=>{ sysMap[s.name]=(sysMap[s.name]||0)+(s.value||0); });
+  const sysNames = Object.keys(sysMap);
+  const sysVals = sysNames.map(n=>sysMap[n]/1e9);
+  document.getElementById('lgSystem').innerHTML = sysNames.map((s,i)=>`<span style="display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;border-radius:50%;background:${CHART_COLS[i%CHART_COLS.length]}"></span>${s}</span>`).join('');
+  if (cSystem) cSystem.destroy();
+  cSystem = new Chart(document.getElementById('cSystem'),{
+    type:'doughnut', data:{ labels:sysNames, datasets:[{ data:sysVals, backgroundColor:CHART_COLS.slice(0,sysNames.length), borderWidth:2, borderColor:'transparent', hoverOffset:4 }] },
+    options:{ responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'60%' }
+  });
+
+  // Trend
+  const months=[]; const now=new Date();
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({label:`T${d.getMonth()+1}/${d.getFullYear().toString().slice(2)}`,y:d.getFullYear(),m:d.getMonth()});}
+  const tVals = months.map(({y,m})=>projects.filter(p=>{if(!p.createdAt)return false;const d=new Date(p.createdAt);return d.getFullYear()===y&&d.getMonth()===m;}).flatMap(p=>p.systems||[]).reduce((s,x)=>s+(x.value||0),0)/1e9);
+  if (cTrend) cTrend.destroy();
+  cTrend = new Chart(document.getElementById('cTrend'),{
+    type:'line', data:{ labels:months.map(m=>m.label), datasets:[{ data:tVals, borderColor:'#185FA5', backgroundColor:'rgba(24,95,165,0.07)', fill:true, tension:0.4, pointRadius:4, pointBackgroundColor:'#185FA5', borderWidth:2 }] },
+    options:{ responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{ y:{ticks:{callback:v=>v+'B'},grid:{color:'rgba(128,128,128,0.1)'}},x:{grid:{display:false}} } }
+  });
+
+  // Recent table
+  const tbody = document.getElementById('dashTBody');
+  const recent = projects.slice(0,6);
+  if (!recent.length){ tbody.innerHTML=`<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text3)">Chưa có dự án nào</td></tr>`; return; }
+  tbody.innerHTML = recent.map(p=>{
+    const tv=((p.systems||[]).reduce((s,x)=>s+(x.value||0),0));
+    return `<tr onclick="navigate('projects',document.querySelector('.nav-item:nth-child(2)'));setTimeout(()=>toggleCard('card_${p.id}'),100)">
+      <td style="font-weight:500">${esc(p.name)}</td>
+      <td style="color:var(--text2)">${esc(p.owner)}</td>
+      <td style="text-align:center">${(p.systems||[]).length}</td>
+      <td style="font-weight:500;color:var(--accent)">${formatVND(tv)}</td>
+      <td><span class="badge ${STATUS_CFG[p.status]||'b-info'}">${p.status}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// ============ FILES ============
+function renderFiles() {
+  const cnt = document.getElementById('fileCnt'); if(cnt) cnt.textContent=allFiles.length;
+  const tbody = document.getElementById('fileTBody'); if(!tbody) return;
+  const ef = document.getElementById('fileEmpty');
+  if(!allFiles.length){ tbody.innerHTML=''; if(ef) ef.style.display='block'; return; }
+  if(ef) ef.style.display='none';
+  tbody.innerHTML = allFiles.map(f=>`
+    <tr>
+      <td><i class="ti ti-file-text" style="color:var(--accent);vertical-align:-2px;margin-right:5px"></i>${esc(f.name)}</td>
+      <td style="color:var(--text2)">${esc(f.project||'—')}</td>
+      <td style="color:var(--text3)">${esc(f.system||'—')}</td>
+      <td style="color:var(--text3)">${fSize(f.size)}</td>
+      <td style="color:var(--text3)">${f.uploadedAt?f.uploadedAt.slice(0,10):'—'}</td>
+      <td><span class="badge ${f.gsStatus==='synced'?'b-ok':f.gsStatus==='error'?'b-err':'b-warn'}">
+        <i class="ti ${f.gsStatus==='synced'?'ti-cloud-check':f.gsStatus==='error'?'ti-cloud-off':'ti-cloud-upload'}" style="font-size:11px;vertical-align:-1px;margin-right:2px"></i>
+        ${f.gsStatus==='synced'?'Đã đồng bộ':f.gsStatus==='error'?'Lỗi':'Chờ upload'}
+      </span></td>
+      <td><button class="action-btn" onclick="delFile('${f.id}')"><i class="ti ti-trash"></i></button></td>
+    </tr>`).join('');
+}
+
+function delFile(id) {
+  if(!confirm('Xóa file này?')) return;
+  allFiles=allFiles.filter(x=>x.id!==id);
+  projects.forEach(p=>(p.systems||[]).forEach(s=>{ if(s.fileIds) s.fileIds=s.fileIds.filter(x=>x!==id); }));
+  saveData(); renderFiles();
+}
+
+// ============ USERS ============
+function renderUsers() {
+  const tbody = document.getElementById('userTBody'); if(!tbody) return;
+  const users = getUsers();
+  const roleLabel = {admin:'Quản trị viên',sales:'Kinh doanh',viewer:'Xem'};
+  tbody.innerHTML = users.map(u=>`
+    <tr>
+      <td style="font-weight:500">${esc(u.username)}</td>
+      <td>${esc(u.fullname||'—')}</td>
+      <td>${roleLabel[u.role]||u.role}</td>
+      <td><span class="badge ${u.status==='active'?'b-ok':'b-err'}">${u.status==='active'?'Hoạt động':'Vô hiệu'}</span></td>
+      <td>
+        <button class="action-btn" onclick="openUserModal('${u.id}')"><i class="ti ti-edit"></i></button>
+        <button class="action-btn" onclick="deleteUser('${u.id}')"><i class="ti ti-trash"></i></button>
+      </td>
+    </tr>`).join('');
+}
+
+function openUserModal(id) {
+  document.getElementById('editUserId').value = id||'';
+  if(id){
+    const u=getUsers().find(x=>x.id===id); if(!u) return;
+    document.getElementById('userModalTitle').textContent='Chỉnh sửa người dùng';
+    document.getElementById('fUsername').value=u.username;
+    document.getElementById('fFullname').value=u.fullname||'';
+    document.getElementById('fPassword').value=u.password||'';
+    document.getElementById('fRole').value=u.role;
+    document.getElementById('fUserStatus').value=u.status;
+  } else {
+    document.getElementById('userModalTitle').textContent='Thêm người dùng';
+    ['fUsername','fFullname','fPassword'].forEach(f=>document.getElementById(f).value='');
+    document.getElementById('fRole').value='sales';
+    document.getElementById('fUserStatus').value='active';
+  }
+  document.getElementById('userModal').style.display='flex';
+}
+function closeUserModal(){ document.getElementById('userModal').style.display='none'; }
+function saveUser(){
+  const username=document.getElementById('fUsername').value.trim();
+  const password=document.getElementById('fPassword').value;
+  if(!username||!password){ showToast('Điền đầy đủ username và password!','err'); return; }
+  const users=getUsers();
+  const editId=document.getElementById('editUserId').value;
+  const u={ id:editId||'u'+Date.now(), username, fullname:document.getElementById('fFullname').value.trim(), password, role:document.getElementById('fRole').value, status:document.getElementById('fUserStatus').value };
+  if(editId){ const i=users.findIndex(x=>x.id===editId); if(i>=0) users[i]=u; else users.push(u); }
+  else { if(users.find(x=>x.username===username)){ showToast('Username đã tồn tại!','err'); return; } users.push(u); }
+  saveUsers(users); closeUserModal(); renderUsers();
+  showToast('Đã lưu người dùng!','ok');
+}
+function deleteUser(id){
+  const cur=getCurrentUser();
+  if(cur&&cur.id===id){ showToast('Không thể xóa tài khoản đang đăng nhập!','err'); return; }
+  if(!confirm('Xóa người dùng này?')) return;
+  saveUsers(getUsers().filter(x=>x.id!==id)); renderUsers();
+  showToast('Đã xóa người dùng','info');
+}
+
+// ============ GOOGLE SHEETS ============
+function getGsConfig(){ return JSON.parse(localStorage.getItem(GS_KEY)||'{}'); }
+function saveGsConfigStore(c){ localStorage.setItem(GS_KEY,JSON.stringify(c)); }
+
+function loadGsConfig(){
+  const c=getGsConfig();
+  document.getElementById('gsUrl').value=c.url||'';
+}
+function saveGsConfig(){
+  const url=document.getElementById('gsUrl').value.trim();
+  if(!url){ showToast('Vui lòng nhập Web App URL!','err'); return; }
+  saveGsConfigStore({url});
+  updateGsBadge();
+  showToast('Đã lưu cấu hình Google Sheets!','ok');
+}
+
+function updateGsBadge(){
+  const c=getGsConfig();
+  const badge=document.getElementById('gsBadge');
+  const span=document.getElementById('gsStatus');
+  if(c.url){ badge.className='gs-badge gs-ok'; span.textContent='GSheets đã kết nối'; }
+  else { badge.className='gs-badge gs-pending'; span.textContent='Chưa kết nối GSheets'; }
+}
+
+async function testGs(){
+  const c=getGsConfig();
+  if(!c.url){ document.getElementById('gsTestResult').innerHTML=`<div class="info-box" style="background:var(--danger-bg);border-color:var(--danger)"><strong style="color:var(--danger)">Chưa có URL</strong><span>Nhập Web App URL trước</span></div>`; return; }
+  document.getElementById('gsTestResult').innerHTML=`<div class="info-box"><strong>Đang kiểm tra kết nối...</strong><span>Gửi request đến Apps Script...</span></div>`;
+  try {
+    const r=await fetch(c.url+'?action=ping',{method:'GET'});
+    const txt=await r.text();
+    if(txt.includes('ok')||r.ok){
+      document.getElementById('gsTestResult').innerHTML=`<div class="info-box" style="background:var(--success-bg);border-color:var(--success)"><strong style="color:var(--success)">Kết nối thành công!</strong><span>Google Sheets đã sẵn sàng nhận dữ liệu.</span></div>`;
+      updateGsBadge();
+    } else { throw new Error(txt); }
+  } catch(e){
+    document.getElementById('gsTestResult').innerHTML=`<div class="info-box" style="background:var(--danger-bg);border-color:var(--danger)"><strong style="color:var(--danger)">Lỗi kết nối</strong><span>${e.message||'Kiểm tra URL và quyền triển khai Apps Script.'}</span></div>`;
+  }
+}
+
+async function syncAllToGs(){
+  const c=getGsConfig();
+  if(!c.url){ showToast('Chưa cấu hình Google Sheets URL!','err'); return; }
+  showToast('Đang đồng bộ lên Google Sheets...','info');
+  const log=document.getElementById('syncLog');
+  log.style.display='block'; log.innerHTML='';
+  function addLog(msg){ const d=document.createElement('div'); d.textContent=new Date().toLocaleTimeString('vi-VN')+' — '+msg; log.prepend(d); }
+  addLog('Bắt đầu đồng bộ '+projects.length+' dự án...');
+  let ok=0,err=0;
+  for(const p of projects){
+    try {
+      const rows=(p.systems||[]).map(s=>({
+        projectId:p.id, projectName:p.name, contractor:p.contractor, owner:p.owner,
+        date:p.date||'', projectStatus:p.status, system:s.name, value:s.value||0, systemStatus:s.status, note:p.note||''
+      }));
+      await fetch(c.url, { method:'POST', body:JSON.stringify({action:'upsert',rows}), headers:{'Content-Type':'text/plain'} });
+      ok++; addLog('✓ '+p.name);
+    } catch(e){ err++; addLog('✗ '+p.name+': '+e.message); }
+  }
+  addLog(`Hoàn thành: ${ok} thành công, ${err} lỗi`);
+  showToast(`Đồng bộ xong: ${ok}/${projects.length} dự án`,'ok');
+}
+
+async function gsAutoSync(proj){
+  const c=getGsConfig(); if(!c.url) return;
+  try {
+    const rows=(proj.systems||[]).map(s=>({
+      projectId:proj.id, projectName:proj.name, contractor:proj.contractor, owner:proj.owner,
+      date:proj.date||'', projectStatus:proj.status, system:s.name, value:s.value||0, systemStatus:s.status, note:proj.note||''
+    }));
+    await fetch(c.url, { method:'POST', body:JSON.stringify({action:'upsert',rows}), headers:{'Content-Type':'text/plain'} });
+  } catch(e){ console.warn('GS sync failed',e); }
+}
+
+function copyScript(){
+  const script=`// TID BaoGia — Google Apps Script
+// Dán toàn bộ vào Apps Script → Triển khai → Web App (Ai cũng truy cập)
+function doGet(e) {
+  if((e.parameter||{}).action==='ping') return ContentService.createTextOutput('ok');
+  return ContentService.createTextOutput(JSON.stringify(getData())).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  try {
+    const data = JSON.parse(e.postData.contents);
+    if(data.action==='upsert') upsertRows(data.rows);
+    return ContentService.createTextOutput('ok');
+  } catch(err) { return ContentService.createTextOutput('error:'+err.message); }
+}
+function getData() {
+  const ss=SpreadsheetApp.getActiveSpreadsheet();
+  const sh=ss.getSheetByName('BaoGia')||ss.insertSheet('BaoGia');
+  const rows=sh.getDataRange().getValues();
+  return rows.slice(1).map(r=>({
+    projectId:r[0],projectName:r[1],contractor:r[2],owner:r[3],date:r[4],
+    projectStatus:r[5],system:r[6],value:r[7],systemStatus:r[8],note:r[9]
+  }));
+}
+function upsertRows(rows) {
+  const ss=SpreadsheetApp.getActiveSpreadsheet();
+  let sh=ss.getSheetByName('BaoGia');
+  if(!sh){ sh=ss.insertSheet('BaoGia'); sh.appendRow(['projectId','projectName','contractor','owner','date','projectStatus','system','value','systemStatus','note']); }
+  const existing=sh.getDataRange().getValues();
+  rows.forEach(row=>{
+    const vals=[row.projectId,row.projectName,row.contractor,row.owner,row.date,row.projectStatus,row.system,row.value,row.systemStatus,row.note];
+    const found=existing.findIndex((r,i)=>i>0&&r[0]===row.projectId&&r[6]===row.system);
+    if(found>0) sh.getRange(found+1,1,1,10).setValues([vals]);
+    else sh.appendRow(vals);
+  });
+}`;
+  navigator.clipboard.writeText(script).then(()=>showToast('Đã sao chép Apps Script vào clipboard!','ok')).catch(()=>{ const ta=document.createElement('textarea'); ta.value=script; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); showToast('Đã sao chép!','ok'); });
+}
+
+// ============ EXPORT ============
+function exportCSV(){
+  const rows=[['Dự án','Nhà thầu','Chủ đầu tư','Ngày','TT tổng','Hệ thống','Giá trị','TT hệ thống','Ghi chú']];
+  projects.forEach(p=>(p.systems||[]).forEach(s=>rows.push([p.name,p.contractor,p.owner,p.date||'',p.status,s.name,s.value||0,s.status,p.note||''])));
+  const csv=rows.map(r=>r.map(c=>'"'+(c||'').toString().replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv); a.download='tid_baogiatid_'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+}
+
+// ============ TOAST ============
+let toastTimer=null;
+function showToast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  const icons={ok:'ti-check',err:'ti-alert-circle',info:'ti-info-circle'};
+  t.className='toast t-'+(type==='err'?'err':type==='info'?'info':'ok');
+  document.getElementById('toastIcon').className='ti '+icons[type||'ok'];
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ============ UTILS ============
+function formatVND(v){ if(!v)return'—'; if(v>=1e9)return(v/1e9).toFixed(2).replace(/\.?0+$/,'')+'B'; if(v>=1e6)return(v/1e6).toFixed(1)+'M'; return v.toLocaleString('vi-VN')+'đ'; }
+function fBil(v){ return(v/1e9).toFixed(2).replace(/\.?0+$/,'')||'0'; }
+function fSize(b){ if(!b)return'—'; if(b>1024*1024)return(b/1024/1024).toFixed(1)+' MB'; return(b/1024).toFixed(0)+' KB'; }
+function esc(s){ return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ============ SAMPLE DATA ============
+function loadSample(){
+  loadData();
+  if(projects.length) return;
+  projects=[
+    {id:'p1',name:'Tòa nhà văn phòng Landmark 81',contractor:'Công ty CP Kỹ thuật Đại Việt',owner:'Vingroup',date:'2025-03-10',status:'Thắng thầu',note:'Dự án ưu tiên Q1/2025',createdAt:'2025-03-10T08:00:00Z',systems:[
+      {id:'s11',name:'PCCC',value:4500000000,status:'Thắng thầu',fileIds:[]},
+      {id:'s12',name:'BMS/EMS',value:2100000000,status:'Thắng thầu',fileIds:[]},
+      {id:'s13',name:'Camera & An ninh',value:1800000000,status:'Chờ phản hồi',fileIds:[]}
+    ]},
+    {id:'p2',name:'Dự án chung cư The River',contractor:'Công ty Kỹ thuật Miền Nam',owner:'Novaland',date:'2025-04-15',status:'Chờ phản hồi',note:'VRF + PCCC toàn khu',createdAt:'2025-04-15T10:00:00Z',systems:[
+      {id:'s21',name:'Điều hòa không khí (HVAC)',value:7200000000,status:'Chờ phản hồi',fileIds:[]},
+      {id:'s22',name:'PCCC',value:3400000000,status:'Đang xử lý',fileIds:[]}
+    ]},
+    {id:'p3',name:'Nhà máy Foxconn Bình Dương',contractor:'Điện lực Miền Nam',owner:'Foxconn Vietnam',date:'2025-05-20',status:'Đang xử lý',note:'Hệ thống điện trung thế 22kV',createdAt:'2025-05-20T09:00:00Z',systems:[
+      {id:'s31',name:'Điện',value:12000000000,status:'Đang xử lý',fileIds:[]},
+      {id:'s32',name:'Cấp thoát nước',value:1900000000,status:'Đang xử lý',fileIds:[]},
+      {id:'s33',name:'Mạng & IT',value:850000000,status:'Chờ phản hồi',fileIds:[]}
+    ]},
+    {id:'p4',name:'Khách sạn Pullman Vũng Tàu',contractor:'Cty Cấp nước Vũng Tàu',owner:'Hospitality Group VN',date:'2025-02-01',status:'Thua thầu',note:'',createdAt:'2025-02-01T08:00:00Z',systems:[
+      {id:'s41',name:'Cấp thoát nước',value:2800000000,status:'Thua thầu',fileIds:[]},
+      {id:'s42',name:'PCCC',value:1500000000,status:'Thua thầu',fileIds:[]}
+    ]},
+    {id:'p5',name:'Trung tâm thương mại Aeon Mall',contractor:'Cty An ninh Việt',owner:'Aeon Vietnam',date:'2025-04-03',status:'Thắng thầu',note:'800 camera AI',createdAt:'2025-04-03T11:00:00Z',systems:[
+      {id:'s51',name:'Camera & An ninh',value:3200000000,status:'Thắng thầu',fileIds:[]},
+      {id:'s52',name:'Mạng & IT',value:890000000,status:'Thắng thầu',fileIds:[]}
+    ]},
+  ];
+  saveData();
+}
+
+// ============ INIT ============
+initUsers();
+const ses=getCurrentUser();
+if(ses){ bootApp(ses); }
+</script>
+</body>
+</html>
